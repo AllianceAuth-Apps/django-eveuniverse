@@ -51,7 +51,7 @@ Or you can use one of the backends provided with celery_once. See [celery-once](
 
 For an efficient loading of large amounts of data from ESI we recommend a thread based setup of celery workers with at least 10 concurrent workers. (e.g. `celery -A myapp worker --pool threads --concurrency 10` )
 
-For example on our test system with 20 threads the loading of the complete Eve Online map (with the command: **eveuniverse_load_data map**) consisting of all regions, constellation and solar systems took only about 15 minutes.
+For example on our test system with 20 threads the loading of the complete EVE Online map (with the command: **eveuniverse_load_data map**) consisting of all regions, constellation and solar systems took only about 15 minutes.
 ```
 
 ### Finalize installation

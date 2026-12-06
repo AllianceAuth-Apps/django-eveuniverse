@@ -238,7 +238,7 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         or if it has not yet been resolved.
 
         Args:
-            id: Eve Online ID of object
+            id: EVE Online ID of object
 
         Returns:
             A tuple consisting of the requested EveEntity object and a created flag
@@ -279,7 +279,7 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         """Update or create an EveEntity object by fetching it from ESI (blocking).
 
         Args:
-            id: Eve Online ID of object
+            id: EVE Online ID of object
             include_children: (no effect)
             wait_for_children: (no effect)
 

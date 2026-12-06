@@ -24,7 +24,7 @@ from .entities import EveEntity
 
 
 class EveAncestry(EveUniverseEntityModel):
-    """An ancestry in Eve Online"""
+    """An ancestry in EVE Online"""
 
     eve_bloodline = models.ForeignKey(
         "EveBloodline", on_delete=models.CASCADE, related_name="eve_bloodlines"
@@ -42,7 +42,7 @@ class EveAncestry(EveUniverseEntityModel):
 
 
 class EveBloodline(EveUniverseEntityModel):
-    """A bloodline in Eve Online"""
+    """A bloodline in EVE Online"""
 
     eve_race = models.ForeignKey(
         "EveRace",
@@ -75,7 +75,7 @@ class EveBloodline(EveUniverseEntityModel):
 
 
 class EveCategory(EveUniverseEntityModel):
-    """An inventory category in Eve Online"""
+    """An inventory category in EVE Online"""
 
     published = models.BooleanField()
 
@@ -88,7 +88,7 @@ class EveCategory(EveUniverseEntityModel):
 
 
 class EveDogmaAttribute(EveUniverseEntityModel):
-    """A dogma attribute in Eve Online"""
+    """A dogma attribute in EVE Online"""
 
     eve_unit = models.ForeignKey(
         "EveUnit",
@@ -114,7 +114,7 @@ class EveDogmaAttribute(EveUniverseEntityModel):
 
 
 class EveDogmaEffect(EveUniverseEntityModel):
-    """A dogma effect in Eve Online"""
+    """A dogma effect in EVE Online"""
 
     # we had to redefine the name field, because effect names can be very long
     name = models.CharField(
@@ -191,7 +191,7 @@ class EveDogmaEffect(EveUniverseEntityModel):
 
 
 class EveDogmaEffectModifier(EveUniverseInlineModel):
-    """A modifier for a dogma effect in Eve Online"""
+    """A modifier for a dogma effect in EVE Online"""
 
     domain = models.CharField(max_length=_NAMES_MAX_LENGTH, default="")
     eve_dogma_effect = models.ForeignKey(
@@ -245,7 +245,7 @@ class EveDogmaEffectModifier(EveUniverseInlineModel):
 
 
 class EveUnit(EveUniverseEntityModel):
-    """A unit in Eve Online"""
+    """A unit in EVE Online"""
 
     display_name = models.CharField(max_length=50, default="")
     description = models.TextField(default="")
@@ -263,7 +263,7 @@ class EveUnit(EveUniverseEntityModel):
 
 
 class EveFaction(EveUniverseEntityModel):
-    """A faction in Eve Online"""
+    """A faction in EVE Online"""
 
     corporation_id = models.PositiveIntegerField(default=None, null=True, db_index=True)
     description = models.TextField()
@@ -309,7 +309,7 @@ class EveFaction(EveUniverseEntityModel):
 
 
 class EveGraphic(EveUniverseEntityModel):
-    """A graphic in Eve Online"""
+    """A graphic in EVE Online"""
 
     FILENAME_MAX_CHARS = 255
 
@@ -329,7 +329,7 @@ class EveGraphic(EveUniverseEntityModel):
 
 
 class EveGroup(EveUniverseEntityModel):
-    """An inventory group in Eve Online"""
+    """An inventory group in EVE Online"""
 
     eve_category = models.ForeignKey(
         "EveCategory", on_delete=models.CASCADE, related_name="eve_groups"
@@ -346,7 +346,7 @@ class EveGroup(EveUniverseEntityModel):
 
 
 class EveMarketGroup(EveUniverseEntityModel):
-    """A market group in Eve Online"""
+    """A market group in EVE Online"""
 
     description = models.TextField()
     parent_market_group = models.ForeignKey(
@@ -367,7 +367,7 @@ class EveMarketGroup(EveUniverseEntityModel):
 
 
 class EveMarketPrice(models.Model):
-    """A market price of an Eve Online type"""
+    """A market price of an EVE Online type"""
 
     DEFAULT_MINUTES_UNTIL_STALE = 60
 
@@ -395,7 +395,7 @@ class EveMarketPrice(models.Model):
 
 
 class EveRace(EveUniverseEntityModel):
-    """A race in Eve Online"""
+    """A race in EVE Online"""
 
     alliance_id = models.PositiveIntegerField(db_index=True)
     description = models.TextField()
@@ -412,7 +412,7 @@ _SKIN_GENERIC_MAX_SIZE = 128
 
 
 class EveType(EveUniverseEntityModel):
-    """An inventory type in Eve Online"""
+    """An inventory type in EVE Online"""
 
     class Section(_SectionBase):
         """Sections that can be optionally loaded with each instance"""
@@ -578,7 +578,7 @@ class EveType(EveUniverseEntityModel):
 
 
 class EveTypeDogmaAttribute(EveUniverseInlineModel):
-    """A dogma attribute of on inventory type in Eve Online"""
+    """A dogma attribute of an inventory type in EVE Online"""
 
     eve_dogma_attribute = models.ForeignKey(
         "EveDogmaAttribute",
@@ -609,7 +609,7 @@ class EveTypeDogmaAttribute(EveUniverseInlineModel):
 
 
 class EveTypeDogmaEffect(EveUniverseInlineModel):
-    """A dogma effect of on inventory type in Eve Online"""
+    """A dogma effect of an inventory type in EVE Online"""
 
     eve_dogma_effect = models.ForeignKey(
         "EveDogmaEffect",

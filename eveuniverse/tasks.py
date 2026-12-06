@@ -77,7 +77,7 @@ def update_or_create_eve_object(  # noqa: PLR0917
 
     Args:
         model_name: Name of the respective Django model, e.g. ``"EveType"``
-        id: Eve Online ID of object
+        id: EVE Online ID of object
         include_children: if child objects should be updated/created as well
         (only when a new object is created)
         wait_for_children: when true child objects will be updated/created blocking (if any),
