@@ -22,7 +22,7 @@ jobs:
     needs: [pre-commit]
     strategy:
       matrix:
-        python-version: ["10", "11", "12", "13"]
+        python-version: ["10", "11", "12", "13", "14"]
         django-version: ["42", "52", "60"]
         esi-version: ["8", "9", "10"]
         exclude:
@@ -30,12 +30,29 @@ jobs:
           - esi-version: "8"
             python-version: "13"
           - esi-version: "8"
+            python-version: "14"
+          - esi-version: "8"
             django-version: "60"
           # Exclude combinations for ESI 9 that shouldn't run
           - esi-version: "9"
             django-version: "42"
+          - esi-version: "9"
+            django-version: "60"
+          # Exclude combinations for ESI 10 that shouldn't run
           - esi-version: "10"
             django-version: "42"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "10"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "11"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "12"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "13"
     steps:
       - name: Checkout code
         uses: actions/checkout@v6

@@ -23,13 +23,14 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
 dependencies = [
     "celery>=4.0.2",
     "celery_once>=3.0.1",
-    "django-bitfield>=2.2",
+    "django-bitfield>=2.4",
     "django-esi>=8,<11",
     "django>=4.2,<7",
     "requests",
@@ -37,12 +38,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = [
-    "coverage",
-    "factory_boy",
-    # Fork of pook with httpx2 support (used by django-esi 10). Switch back once pook supports it.
-    "pookx",
-]
+test = ["coverage", "factory_boy", "pook>=2.2"]
 
 [project.urls]
 Homepage = "https://github.com/AllianceAuth-Apps/django-eveuniverse"
@@ -60,32 +56,32 @@ exclude = ["**/migrations/**"]
 preview = true
 explicit-preview-rules = true
 select = [
-    "E",   # pycodestyle
-    "W",   # pycodestyle
-    "F",   # pyflakes
-    "I",   # isort
-    "PL",  # pylint
-    "ARG", # flake8-unused-arguments
-    "A",   # flake8-builtins
-    "N",   # pep8-naming
-    "BLE", # flake8-blind-except
-    "B",   # flake8-bugbear
-    "C4",  # flake8-comprehensions
-    "RET", # flake8-return
-    "RSE", # flake8-raise
-    "RUF", # ruff-specific rules
-    "S",   # flake8-bandit
-    "SIM", # flake8-simplify
-    "T20", # flake8-print
-    "UP",  # pyupgrade
-    "G",   # flake8-logging-format
-    "D1",  # pydocstyle: missing docstrings
-    "D3",  # pydocstyle: quotes
-    "DJ",  # flake8-django
-    "DTZ", # flake8-datetimez
+    "E",    # pycodestyle
+    "W",    # pycodestyle
+    "F",    # pyflakes
+    "I",    # isort
+    "PL",   # pylint
+    "ARG",  # flake8-unused-arguments
+    "A",    # flake8-builtins
+    "N",    # pep8-naming
+    "BLE",  # flake8-blind-except
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "RET",  # flake8-return
+    "RSE",  # flake8-raise
+    "RUF",  # ruff-specific rules
+    "S",    # flake8-bandit
+    "SIM",  # flake8-simplify
+    "T20",  # flake8-print
+    "UP",   # pyupgrade
+    "G",    # flake8-logging-format
+    "D1",   # pydocstyle: missing docstrings
+    "D3",   # pydocstyle: quotes
+    "DJ",   # flake8-django
+    "DTZ",  # flake8-datetimez
     "PERF", # perflint
-    "PGH", # pygrep-hooks
-    "PIE", # flake8-pie
+    "PGH",  # pygrep-hooks
+    "PIE",  # flake8-pie
     # preview rules
     "PLR0904", # too-many-public-methods
     "PLR0914", # too-many-locals
