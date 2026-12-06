@@ -198,7 +198,7 @@ You can also specify multiple sections with one request. Here is how to fetch pl
 obj, _ = EveSolarSystem.objects.get_or_create_esi(
     id=30000142,
     include_children=True,
-    enabled_sections=[EveSolarSystem.Section.PLANETS, EvePlant.Section.MOONS],
+    enabled_sections=[EveSolarSystem.Section.PLANETS, EvePlanet.Section.MOONS],
 )
 ```
 

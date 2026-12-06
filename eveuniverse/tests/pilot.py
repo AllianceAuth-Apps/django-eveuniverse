@@ -36,13 +36,13 @@ from django.core.cache import cache  # noqa: E402
 from eveuniverse.models import EveStation  # noqa: E402
 
 cache.clear()
-logger = logging.getLogger("__name__")
+logger = logging.getLogger(__name__)
 
 
 def main():
     # EveType.objects.update_or_create_esi(603)
     # EveType.objects.update_or_create_esi(608)
-    EveStation.objects.update_or_create(id=60015068)
+    EveStation.objects.update_or_create_esi(id=60015068)
 
     # EveBloodline.objects.load_esi()
 
