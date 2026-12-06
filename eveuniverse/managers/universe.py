@@ -68,7 +68,7 @@ class EveUniverseEntityModelManagerBase(models.Manager):
         Will always get/create parent objects.
 
         Args:
-            id: Eve Online ID of object
+            id: EVE Online ID of object
             include_children: if child objects should be updated/created as well
             (only when a new object is created)
             wait_for_children: when true child objects will be updated/created blocking
@@ -109,7 +109,7 @@ class EveUniverseEntityModelManagerBase(models.Manager):
         Will always get/create parent objects
 
         Args:
-            id: Eve Online ID of object
+            id: EVE Online ID of object
             include_children: if child objects should be updated/created as well (if any)
             wait_for_children: when true child objects will be updated/created blocking
             (if any), else async
@@ -469,7 +469,7 @@ class EveStargateManager(EveUniverseEntityModelManager):
         Will always get/create parent objects
 
         Args:
-            id: Eve Online ID of object
+            id: EVE Online ID of object
             include_children: (no effect)
             wait_for_children: (no effect)
 

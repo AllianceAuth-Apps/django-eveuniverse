@@ -42,7 +42,7 @@ def _eve_entity_image_url(
     variant: ImageVariant | None = None,
     tenant: EsiTenant | None = None,
 ) -> str:
-    """returns image URL for an Eve Online ID.
+    """returns image URL for an EVE Online ID.
     Supported categories: alliance, corporation, character, inventory_type
 
     Arguments:

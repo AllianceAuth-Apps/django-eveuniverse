@@ -15,7 +15,7 @@ from .universe_1 import EveType
 
 
 class EveIndustryActivity(EveUniverseInlineModel):
-    """An industry activity in Eve Online."""
+    """An industry activity in EVE Online."""
 
     id = models.IntegerField(primary_key=True)
     description = models.CharField(max_length=100)

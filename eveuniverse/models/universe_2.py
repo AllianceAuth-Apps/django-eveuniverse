@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 class EveAsteroidBelt(EveUniverseEntityModel):
-    """An asteroid belt in Eve Online"""
+    """An asteroid belt in EVE Online"""
 
     eve_planet = models.ForeignKey(
         "EvePlanet", on_delete=models.CASCADE, related_name="eve_asteroid_belts"
@@ -62,7 +62,7 @@ class EveAsteroidBelt(EveUniverseEntityModel):
 
 
 class EveConstellation(EveUniverseEntityModel):
-    """A star constellation in Eve Online"""
+    """A star constellation in EVE Online"""
 
     eve_region = models.ForeignKey(
         "EveRegion", on_delete=models.CASCADE, related_name="eve_constellations"
@@ -97,7 +97,7 @@ class EveConstellation(EveUniverseEntityModel):
 
 
 class EveMoon(EveUniverseEntityModel):
-    """A moon in Eve Online"""
+    """A moon in EVE Online"""
 
     eve_planet = models.ForeignKey(
         "EvePlanet", on_delete=models.CASCADE, related_name="eve_moons"
@@ -127,7 +127,7 @@ class EveMoon(EveUniverseEntityModel):
 
 
 class EvePlanet(EveUniverseEntityModel):
-    """A planet in Eve Online"""
+    """A planet in EVE Online"""
 
     class Section(_SectionBase):
         """Sections that can be optionally loaded with each instance"""
@@ -192,7 +192,7 @@ class EvePlanet(EveUniverseEntityModel):
 
 
 class EveRegion(EveUniverseEntityModel):
-    """A star region in Eve Online"""
+    """A star region in EVE Online"""
 
     description = models.TextField(default="")
 
@@ -215,7 +215,7 @@ class EveRegion(EveUniverseEntityModel):
 
 
 class EveSolarSystem(EveUniverseEntityModel):
-    """A solar system in Eve Online"""
+    """A solar system in EVE Online"""
 
     _HIGH_SEC_THRESHOLD = 0.45
     _W_SPACE_ID_BEGIN = 31_000_000
@@ -506,7 +506,7 @@ class EveSolarSystem(EveUniverseEntityModel):
 
 
 class EveStar(EveUniverseEntityModel):
-    """A star in Eve Online"""
+    """A star in EVE Online"""
 
     age = models.BigIntegerField()
     eve_type = models.ForeignKey(
@@ -525,7 +525,7 @@ class EveStar(EveUniverseEntityModel):
 
 
 class EveStargate(EveUniverseEntityModel):
-    """A stargate in Eve Online"""
+    """A stargate in EVE Online"""
 
     destination_eve_stargate = models.OneToOneField(
         "EveStargate", on_delete=models.SET_DEFAULT, null=True, default=None, blank=True
@@ -576,7 +576,7 @@ class EveStargate(EveUniverseEntityModel):
 
 
 class EveStation(EveUniverseEntityModel):
-    """A space station in Eve Online"""
+    """A space station in EVE Online"""
 
     eve_race = models.ForeignKey(
         "EveRace",

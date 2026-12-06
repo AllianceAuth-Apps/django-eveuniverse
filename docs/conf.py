@@ -74,7 +74,7 @@ html_logo = "https://imgpile.com/images/9sfnDo.png"
 
 html_theme_options = {
     "description": (
-        "Complete set of Eve Universe models with on-demand loading from ESI."
+        "All EVE Online universe models for Django, loaded from ESI on demand."
     ),
     "fixed_sidebar": True,
     "badge_branch": "master",

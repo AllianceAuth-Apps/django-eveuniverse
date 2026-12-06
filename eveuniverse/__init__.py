@@ -1,4 +1,4 @@
-"""Complete set of Eve Universe models with on-demand loading from ESI."""
+"""All EVE Online universe models for Django, loaded from ESI on demand."""
 
 default_app_config = "eveuniverse.apps.EveuniverseConfig"
 

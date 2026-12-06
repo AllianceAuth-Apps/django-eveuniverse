@@ -88,7 +88,7 @@ Testdata
 Web APIs
 ========
 
-APIs for accessing external web sites related to Eve Online.
+APIs for accessing external web sites related to EVE Online.
 
 dotlan
 ----------------

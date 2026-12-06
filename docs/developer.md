@@ -32,7 +32,7 @@ The name of all models start with `Eve`. For example the model for solar systems
 
 All Eve model share the following basic properties:
 
-- `id`: The Eve Online ID of the object and also the primary key
+- `id`: The EVE Online ID of the object and also the primary key
 - `name`: The name of the eve objects
 - `last_updated`: The date & time this object was last updated from ESI
 
