@@ -1,6 +1,6 @@
 # Eve Universe
 
-Complete set of Eve Online Universe models in Django with on-demand loading from ESI.
+All EVE Online universe models for Django, loaded from ESI on demand.
 
 [![release](https://img.shields.io/pypi/v/django-eveuniverse?label=release)](https://pypi.org/project/django-eveuniverse/)
 [![python](https://img.shields.io/pypi/pyversions/django-eveuniverse)](https://pypi.org/project/django-eveuniverse/)
