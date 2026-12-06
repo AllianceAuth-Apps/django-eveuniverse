@@ -1,5 +1,6 @@
 """Base models for Eve Universe."""
 
+import contextlib
 import enum
 from typing import Any, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
@@ -43,7 +44,7 @@ class _SectionBase(str, enum.Enum):
     @classmethod
     def values(cls) -> list:
         """Return values for the sections."""
-        return list(item.value for item in cls)
+        return [item.value for item in cls]
 
     def __str__(self) -> str:
         return self.value
@@ -126,7 +127,7 @@ class EveUniverseBaseModel(models.Model):
             else:
                 esi_name = field.name
 
-            if getattr(field, "primary_key") is True:
+            if field.primary_key is True:
                 is_pk = True
                 esi_name = cls._esi_pk()
             elif functional_pk and field.name in functional_pk:
@@ -215,11 +216,10 @@ class EveUniverseBaseModel(models.Model):
                 if field_mapping.is_fk:
                     value = cls._gather_value_from_fk(field_mapping, esi_value)
 
+                elif field_mapping.is_charfield and esi_value is None:
+                    value = ""
                 else:
-                    if field_mapping.is_charfield and esi_value is None:
-                        value = ""
-                    else:
-                        value = esi_value
+                    value = esi_value
 
                 defaults[field_name] = value
 
@@ -253,12 +253,10 @@ class EveUniverseBaseModel(models.Model):
         except parent_class.DoesNotExist:
             value = None
             if field_mapping.create_related:
-                try:
+                with contextlib.suppress(AttributeError):
                     value = parent_class.objects.update_or_create_esi(
                         id=esi_value, include_children=False, wait_for_children=True
                     )[0]
-                except AttributeError:
-                    pass
         return value
 
 
@@ -306,7 +304,6 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
     def __repr__(self):
         return f'{self.__class__.__name__}(id={self.id}, name="{self.name}")'
 
-    # pylint: disable = no-member
     def add_enabled_sections(self, enabled_sections: Optional[Set[str]]) -> bool:
         """Add to `enable_ sections` field from enum values.
 
@@ -363,7 +360,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
             )
 
         for key, child_class in cls._children(enabled_sections).items():
-            if key in parent_eve_data_obj and parent_eve_data_obj[key]:
+            if parent_eve_data_obj.get(key):
                 for obj in parent_eve_data_obj[key]:
                     # TODO: Refactor this hack
                     id = obj["planet_id"] if key == "planets" else obj
@@ -487,7 +484,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         return parent_fk, parent2_model_name, other_pk_info
 
     @classmethod
-    def _update_or_create_inline_object(
+    def _update_or_create_inline_object(  # noqa: PLR0917
         cls,
         parent_obj_id: int,
         parent_fk: str,
@@ -547,11 +544,13 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
 
     @classmethod
     def _esi_path(cls, variant: str) -> Tuple[str, str]:
-        attr_name = f"esi_path_{str(variant)}"
+        attr_name = f"esi_path_{variant!s}"
         path = cls._eve_universe_meta_attr_strict(attr_name)
-        if len(path.split(".")) != 2:
-            raise ValueError(f"{attr_name} not valid")
-        return path.split(".")
+        try:
+            category, method = path.split(".")
+        except ValueError:
+            raise ValueError(f"{attr_name} not valid") from None
+        return category, method
 
     @classmethod
     def _children(cls, _enabled_sections: Optional[Iterable[str]] = None) -> dict:

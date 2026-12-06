@@ -2,6 +2,8 @@
 
 import logging
 
+from typing_extensions import override
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -13,6 +15,8 @@ logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
+    """Purge all app data from the database."""
+
     help = (
         "Removes all app-related data from the database. "
         "Run this command before zero migrations, "
@@ -22,15 +26,13 @@ class Command(BaseCommand):
     def _purge_all_data(self):
         """updates all SDE models from ESI and provides progress output"""
         with transaction.atomic():
-            for MyModel in EveUniverseBaseModel.all_models():
+            for model_class in EveUniverseBaseModel.all_models():
                 self.stdout.write(
-                    "Deleting {:,} objects from {}".format(
-                        MyModel.objects.count(),
-                        MyModel.__name__,
-                    )
+                    f"Deleting {model_class.objects.count():,} objects from {model_class.__name__}"
                 )
-                MyModel.objects.all().delete()
+                model_class.objects.all().delete()
 
+    @override
     def handle(self, *args, **options):
         self.stdout.write(
             "This command will delete all app related data in the database. "

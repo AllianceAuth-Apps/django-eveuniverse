@@ -71,7 +71,6 @@ __all__ = [
     "EveStation",
     "EveStationService",
     "EveType",
-    "EveType",
     "EveTypeDogmaAttribute",
     "EveTypeDogmaEffect",
     "EveTypeMaterial",

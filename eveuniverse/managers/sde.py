@@ -5,6 +5,8 @@ from abc import ABC, abstractmethod
 from urllib.parse import urljoin
 
 import requests
+from typing_extensions import override
+
 from django.core.cache import cache
 from django.db import models
 
@@ -71,6 +73,7 @@ class EveTypeMaterialManager(models.Manager, _ApiCacheManager):
     _sde_cache_timeout = 3600 * 24
     _sde_api_route = "invTypeMaterials.json"
 
+    @override
     def update_or_create_api(self, *, eve_type) -> None:
         from eveuniverse.models import EveType
 
@@ -95,6 +98,7 @@ class EveIndustryActivityDurationManager(models.Manager, _ApiCacheManager):
     _sde_cache_timeout = 3600 * 24
     _sde_api_route = "industryActivity.json"  # not related to EveIndustryActivity
 
+    @override
     def update_or_create_api(self, *, eve_type) -> None:
         from eveuniverse.models import EveIndustryActivity
 
@@ -119,6 +123,7 @@ class EveIndustryActivityMaterialManager(models.Manager, _ApiCacheManager):
     _sde_cache_timeout = 3600 * 24
     _sde_api_route = "industryActivityMaterials.json"
 
+    @override
     def update_or_create_api(self, *, eve_type) -> None:
         from eveuniverse.models import EveIndustryActivity, EveType
 
@@ -148,6 +153,7 @@ class EveIndustryActivityProductManager(models.Manager, _ApiCacheManager):
     _sde_cache_timeout = 3600 * 24
     _sde_api_route = "industryActivityProducts.json"
 
+    @override
     def update_or_create_api(self, *, eve_type) -> None:
         from eveuniverse.models import EveIndustryActivity, EveType
 
@@ -177,6 +183,7 @@ class EveIndustryActivitySkillManager(models.Manager, _ApiCacheManager):
     _sde_cache_timeout = 3600 * 24
     _sde_api_route = "industryActivitySkills.json"
 
+    @override
     def update_or_create_api(self, *, eve_type) -> None:
         from eveuniverse.models import EveIndustryActivity, EveType
 

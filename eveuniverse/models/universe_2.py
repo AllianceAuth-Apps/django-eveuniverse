@@ -1,7 +1,5 @@
 """Eve universe models Part 2/2, containing location related models."""
 
-# pylint: disable = too-few-public-methods
-
 import logging
 import math
 import re
@@ -10,6 +8,8 @@ from http import HTTPStatus
 from typing import Iterable, List, Optional, Set
 
 from bitfield import BitField
+from typing_extensions import override
+
 from django.db import models
 from django.utils.functional import cached_property
 from esi.exceptions import HTTPClientError
@@ -91,6 +91,7 @@ class EveConstellation(EveUniverseEntityModel):
         load_order = 192
 
     @classmethod
+    @override
     def eve_entity_category(cls) -> str:
         return EveEntity.CATEGORY_CONSTELLATION
 
@@ -208,12 +209,19 @@ class EveRegion(EveUniverseEntityModel):
         return dotlan.region_url(self.name)
 
     @classmethod
+    @override
     def eve_entity_category(cls) -> str:
         return EveEntity.CATEGORY_REGION
 
 
 class EveSolarSystem(EveUniverseEntityModel):
     """A solar system in Eve Online"""
+
+    _HIGH_SEC_THRESHOLD = 0.45
+    _W_SPACE_ID_BEGIN = 31_000_000
+    _W_SPACE_ID_END = 32_000_000
+    _ABYSSAL_ID_BEGIN = 32_000_000
+    _ABYSSAL_ID_END = 33_000_000
 
     class Section(_SectionBase):
         """Sections that can be optionally loaded with each instance"""
@@ -279,12 +287,12 @@ class EveSolarSystem(EveUniverseEntityModel):
     @property
     def is_high_sec(self) -> bool:
         """Return True when this solar system is in high sec, else False."""
-        return self.security_status >= 0.45
+        return self.security_status >= self._HIGH_SEC_THRESHOLD
 
     @property
     def is_low_sec(self) -> bool:
         """Return True when this solar system is in low sec, else False."""
-        return 0.0 < self.security_status < 0.45
+        return 0.0 < self.security_status < self._HIGH_SEC_THRESHOLD
 
     @property
     def is_null_sec(self) -> bool:
@@ -300,7 +308,7 @@ class EveSolarSystem(EveUniverseEntityModel):
     @property
     def is_w_space(self) -> bool:
         """Return True when this solar system is in wormhole space, else False."""
-        return 31_000_000 <= self.id < 32_000_000
+        return self._W_SPACE_ID_BEGIN <= self.id < self._W_SPACE_ID_END
 
     @cached_property
     def is_trig_space(self) -> bool:
@@ -310,9 +318,10 @@ class EveSolarSystem(EveUniverseEntityModel):
     @property
     def is_abyssal_deadspace(self) -> bool:
         """Return True when this solar system is in abyssal deadspace, else False."""
-        return 32_000_000 <= self.id < 33_000_000
+        return self._ABYSSAL_ID_BEGIN <= self.id < self._ABYSSAL_ID_END
 
     @classmethod
+    @override
     def eve_entity_category(cls) -> str:
         """Return related EveEntity category."""
         return EveEntity.CATEGORY_SOLAR_SYSTEM
@@ -620,6 +629,7 @@ class EveStation(EveUniverseEntityModel):
         load_order = 207
 
     @classmethod
+    @override
     def eve_entity_category(cls) -> str:
         return EveEntity.CATEGORY_STATION
 
@@ -629,9 +639,9 @@ class EveStation(EveUniverseEntityModel):
         *,
         parent_eve_data_obj: dict,
         parent_obj,
-        wait_for_children: bool,
-        enabled_sections: Iterable[str],
-        task_priority: Optional[int] = None,
+        wait_for_children: bool,  # noqa: ARG003
+        enabled_sections: Iterable[str],  # noqa: ARG003
+        task_priority: Optional[int] = None,  # noqa: ARG003
     ) -> None:
         """updates_or_creates station service objects for EveStations"""
 

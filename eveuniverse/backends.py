@@ -1,6 +1,7 @@
 """Backend for Celery Once."""
 
 from celery_once import AlreadyQueued
+
 from django.core.cache import cache
 
 
@@ -17,7 +18,7 @@ class DjangoBackend:
     """
 
     def __init__(self, settings):
-        pass
+        """Ignore the settings, since this backend uses Django's cache."""
 
     @staticmethod
     def raise_or_lock(key, timeout):

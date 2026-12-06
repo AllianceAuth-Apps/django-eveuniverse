@@ -1,4 +1,5 @@
 import pook
+
 from esi.exceptions import HTTPClientError
 
 from eveuniverse.models import EveAncestry, EveBloodline, EveEntity, EveFaction

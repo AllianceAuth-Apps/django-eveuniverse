@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pook
+
 from django.test import TestCase
 from django.test.utils import override_settings
 from esi.exceptions import HTTPServerError
@@ -32,7 +33,6 @@ MODELS_PATH = "eveuniverse.models.base"
 
 
 class TestGetOrCreateEsi(TestCaseWithClearCache):
-
     @pook.on
     def test_should_load_object_from_esi_when_not_exists(self):
         # given

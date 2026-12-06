@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pook
+
 from django.core.cache import cache
 from django.test import TestCase
 

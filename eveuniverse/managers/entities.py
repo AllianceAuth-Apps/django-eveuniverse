@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from collections import defaultdict
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, Iterable, Optional, Set, Tuple
 
+from typing_extensions import deprecated
+
 from django.db import models
 from django.db.utils import IntegrityError
 from esi.exceptions import HTTPClientError
-from typing_extensions import deprecated
 
 from eveuniverse.app_settings import EVEUNIVERSE_BULK_METHODS_BATCH_SIZE
 from eveuniverse.constants import POST_UNIVERSE_NAMES_MAX_ITEMS
@@ -226,10 +228,9 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
+        enabled_sections: Optional[Iterable[str]] = None,  # noqa: ARG002
+        task_priority: Optional[int] = None,  # noqa: ARG002
     ) -> Tuple[Any, bool]:
-        # pylint: disable=unused-argument
         """gets or creates an EvEntity object.
 
         The object is automatically fetched from ESI if it does not exist (blocking)
@@ -269,12 +270,11 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         self,
         *,
         id: int,
-        include_children: bool = False,
-        wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
+        include_children: bool = False,  # noqa: ARG002
+        wait_for_children: bool = True,  # noqa: ARG002
+        enabled_sections: Optional[Iterable[str]] = None,  # noqa: ARG002
+        task_priority: Optional[int] = None,  # noqa: ARG002
     ) -> Tuple[Any, bool]:
-        # pylint: disable=unused-argument
         """Update or create an EveEntity object by fetching it from ESI (blocking).
 
         Args:
@@ -320,13 +320,13 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         task_priority: Optional[int] = None,
     ) -> None:
         """not implemented - do not use"""
-        raise NotImplementedError()
+        raise NotImplementedError
 
     def update_from_esi_by_id(self, ids: Iterable[int]) -> int:
         """Updates all Eve entity objects by id from ESI."""
         if not ids:
             return 0
-        ids = sorted(set((int(id) for id in ids if id not in _ESI_INVALID_IDS)))
+        ids = sorted({int(id) for id in ids if id not in _ESI_INVALID_IDS})
         logger.info("Updating %d entities from ESI", len(ids))
         resolved_counter = 0
         for chunk_ids in chunks(ids, POST_UNIVERSE_NAMES_MAX_ITEMS):
@@ -359,13 +359,11 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         else:
             resolved_counter += len(items)
             for item in items:
-                try:
+                with contextlib.suppress(IntegrityError):
                     self.update_or_create(
                         id=item.id,
                         defaults={"name": item.name, "category": item.category},
                     )
-                except IntegrityError:
-                    pass
         return resolved_counter
 
 

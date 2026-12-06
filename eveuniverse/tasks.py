@@ -6,6 +6,7 @@ from typing import Iterable, List, Optional
 
 from celery import chain, shared_task
 from celery_once import QueueOnce as BaseQueueOnce
+
 from django.db.utils import OperationalError
 from django.utils.timezone import now
 from esi.exceptions import HTTPServerError
@@ -26,7 +27,6 @@ logger = logging.getLogger(__name__)
 # logging.getLogger("esi").setLevel(logging.INFO)
 
 
-# pylint: disable = abstract-method
 class QueueOnce(BaseQueueOnce):
     """Make sure all redundant tasks will abort gracefully."""
 
@@ -40,13 +40,11 @@ _TASK_DEFAULTS = {"time_limit": EVEUNIVERSE_TASKS_TIME_LIMIT}
 # params for tasks that make ESI calls
 _TASK_ESI_DEFAULTS = {
     **_TASK_DEFAULTS,
-    **{
-        "autoretry_for": [OperationalError],  # TODO: Double-check: Correct exception?
-        "retry_kwargs": {"max_retries": 3},
-        "retry_backoff": True,
-    },
+    "autoretry_for": [OperationalError],  # TODO: Double-check: Correct exception?
+    "retry_kwargs": {"max_retries": 3},
+    "retry_backoff": True,
 }
-_TASK_ESI_DEFAULTS_ONCE = {**_TASK_ESI_DEFAULTS, **{"base": QueueOnce}}
+_TASK_ESI_DEFAULTS_ONCE = {**_TASK_ESI_DEFAULTS, "base": QueueOnce}
 
 
 # Eve Universe objects
@@ -67,7 +65,7 @@ def load_eve_object(
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def update_or_create_eve_object(
+def update_or_create_eve_object(  # noqa: PLR0917
     model_name: str,
     id: int,
     include_children=False,
@@ -100,7 +98,7 @@ def update_or_create_eve_object(
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def update_or_create_inline_object(
+def update_or_create_inline_object(  # noqa: PLR0917
     parent_obj_id: int,
     parent_fk: str,
     eve_data_obj: dict,

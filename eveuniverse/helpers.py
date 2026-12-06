@@ -25,6 +25,7 @@ class EveEntityNameResolver:
     """
 
     def __init__(self, names_map: Dict[int, str]) -> None:
+        """Create a resolver from a mapping of entity IDs to names."""
         self._names_map = names_map
 
     def to_name(self, id: int) -> str:

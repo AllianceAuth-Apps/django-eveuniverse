@@ -66,9 +66,7 @@ def _check_if_esi_is_available():
 
 
 def _load_data_per_spec(spec: List[ModelSpec]):
-    num = 0
-    for model_spec in spec:
-        num += 1
+    for num, model_spec in enumerate(spec, start=1):
         ids = set(model_spec.ids)
         print(
             f"Loading {num}/{len(spec)}: {model_spec.model_name} with "
@@ -100,10 +98,7 @@ def _dump_all_data_into_file(filepath: Path):
         )
         my_data = list(model_class.objects.all().values())
         for row in my_data:
-            try:
-                del row["last_updated"]
-            except KeyError:
-                pass
+            row.pop("last_updated", None)
 
         data[model_class.__name__] = my_data
 

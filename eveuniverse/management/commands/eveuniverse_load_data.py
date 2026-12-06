@@ -4,6 +4,8 @@ import logging
 from enum import Enum
 
 from celery import chain
+from typing_extensions import override
+
 from django.core.management.base import BaseCommand
 
 from eveuniverse import tasks
@@ -15,7 +17,7 @@ from . import EXPECTATION_TEXT, get_input
 
 logger = logging.getLogger(__name__)
 
-TOKEN_TOPIC = "topic"
+TOKEN_TOPIC = "topic"  # noqa: S105
 
 
 class Topic(str, Enum):
@@ -28,8 +30,11 @@ class Topic(str, Enum):
 
 
 class Command(BaseCommand):
+    """Load data for selected topics from ESI."""
+
     help = "Load large sets of data from ESI into local database for selected topics"
 
+    @override
     def add_arguments(self, parser):
         parser.add_argument(
             TOKEN_TOPIC,
@@ -58,6 +63,7 @@ class Command(BaseCommand):
             help="List of enabled sections for map topic",
         )
 
+    @override
     def handle(self, *args, **options):
         self.stdout.write("Eve Universe - Data Loader")
         self.stdout.write("==========================")

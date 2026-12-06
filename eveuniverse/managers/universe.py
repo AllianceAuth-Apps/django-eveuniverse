@@ -5,6 +5,8 @@ import logging
 from http import HTTPStatus
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+from typing_extensions import override
+
 from django.db import models
 from django.db.models import F
 from django.utils.timezone import now
@@ -385,6 +387,7 @@ class EvePlanetManager(EveUniverseEntityModelManager):
 class EvePlanetChildrenManager(EveUniverseEntityModelManager):
     """:meta private:"""
 
+    @override
     def __init__(self) -> None:
         super().__init__()
         self._my_property_name = None
@@ -430,6 +433,7 @@ class EvePlanetChildrenManager(EveUniverseEntityModelManager):
 class EveAsteroidBeltManager(EvePlanetChildrenManager):
     """:meta private:"""
 
+    @override
     def __init__(self) -> None:
         super().__init__()
         self._my_property_name = "asteroid_belts"
@@ -438,6 +442,7 @@ class EveAsteroidBeltManager(EvePlanetChildrenManager):
 class EveMoonManager(EvePlanetChildrenManager):
     """:meta private:"""
 
+    @override
     def __init__(self) -> None:
         super().__init__()
         self._my_property_name = "moons"
@@ -449,6 +454,7 @@ class EveStargateManager(EveUniverseEntityModelManager):
     :meta private:
     """
 
+    @override
     def update_or_create_esi(
         self,
         *,
@@ -458,7 +464,6 @@ class EveStargateManager(EveUniverseEntityModelManager):
         enabled_sections: Optional[Iterable[str]] = None,
         task_priority: Optional[int] = None,
     ) -> Tuple[Any, bool]:
-        # pylint: disable=unused-argument
         """updates or creates an EveStargate object by fetching it from ESI (blocking).
         Will always get/create parent objects
 
@@ -476,15 +481,14 @@ class EveStargateManager(EveUniverseEntityModelManager):
             wait_for_children=wait_for_children,
             task_priority=task_priority,
         )
-        if obj:
-            if obj.destination_eve_stargate is not None:
-                obj.destination_eve_stargate.destination_eve_stargate = obj
+        if obj and obj.destination_eve_stargate is not None:
+            obj.destination_eve_stargate.destination_eve_stargate = obj
 
-                if obj.eve_solar_system is not None:
-                    obj.destination_eve_stargate.destination_eve_solar_system = (
-                        obj.eve_solar_system
-                    )
-                obj.destination_eve_stargate.save()
+            if obj.eve_solar_system is not None:
+                obj.destination_eve_stargate.destination_eve_solar_system = (
+                    obj.eve_solar_system
+                )
+            obj.destination_eve_stargate.save()
 
         return obj, created
 
@@ -492,6 +496,7 @@ class EveStargateManager(EveUniverseEntityModelManager):
 class EveTypeManager(EveUniverseEntityModelManager):
     """:meta private:"""
 
+    @override
     def update_or_create_esi(
         self,
         *,
@@ -501,7 +506,6 @@ class EveTypeManager(EveUniverseEntityModelManager):
         enabled_sections: Optional[Iterable[str]] = None,
         task_priority: Optional[int] = None,
     ) -> Tuple[Any, bool]:
-        # pylint: disable=missing-function-docstring
         from eveuniverse.models.base import determine_effective_sections
 
         effective_sections = determine_effective_sections(enabled_sections)

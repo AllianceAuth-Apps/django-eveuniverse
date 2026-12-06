@@ -31,7 +31,6 @@ MODELS_PATH = "eveuniverse.models.base"
 
 
 class TestEveAsteroidBelt(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -81,7 +80,6 @@ class TestEveAsteroidBelt(TestCaseWithClearCache):
 
 
 class TestEveConstellation(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -134,7 +132,6 @@ class TestEveConstellation(TestCaseWithClearCache):
 
 
 class TestEveMoon(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -185,7 +182,6 @@ class TestEveMoon(TestCaseWithClearCache):
 
 
 class TestEvePlanet(TestCaseWithClearCache):
-
     @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_ASTEROID_BELTS", False)
     @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_MOONS", False)
     @pook.on
@@ -518,7 +514,6 @@ class TestEvePlanet(TestCaseWithClearCache):
 
 
 class TestEveRace(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -589,7 +584,6 @@ class TestEveRace(TestCaseWithClearCache):
 
 
 class TestEveRegion(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -659,7 +653,6 @@ class TestEveRegion(TestCaseWithClearCache):
 @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_DOGMAS", False)
 @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_MARKET_GROUPS", False)
 class TestEveStar(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -704,7 +697,6 @@ class TestEveStar(TestCaseWithClearCache):
 
 
 class TestEveStargate(TestCaseWithClearCache):
-
     @pook.on
     def test_should_create_stargate_from_esi(self):
         # given
@@ -790,7 +782,6 @@ class TestEveStargate(TestCaseWithClearCache):
 
 
 class TestEveStation(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given

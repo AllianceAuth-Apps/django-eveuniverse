@@ -15,20 +15,21 @@ from .universe import (
     EvePlanetManager,
     EveStargateManager,
     EveTypeManager,
+    EveUniverseEntityModelManager,
 )
 
 __all__ = [
+    "EveAsteroidBeltManager",
     "EveEntityManager",
     "EveIndustryActivityDurationManager",
     "EveIndustryActivityMaterialManager",
     "EveIndustryActivityProductManager",
     "EveIndustryActivitySkillManager",
-    "EveTypeMaterialManager",
-    "EveAsteroidBeltManager",
     "EveMarketPriceManager",
     "EveMoonManager",
     "EvePlanetManager",
     "EveStargateManager",
     "EveTypeManager",
+    "EveTypeMaterialManager",
     "EveUniverseEntityModelManager",
 ]

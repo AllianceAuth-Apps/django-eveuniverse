@@ -1,5 +1,3 @@
-# pylint: skip-file
-# flake8: noqa
 """script for testing client with live requests to ESI
 
 Run this script directly. Make sure to also set the environment variable
@@ -17,13 +15,13 @@ export DJANGO_SETTINGS_MODULE="myauth.settings.local"
 import os
 import sys
 
-if not "DJANGO_PROJECT_PATH" in os.environ:
+if "DJANGO_PROJECT_PATH" not in os.environ:
     print("DJANGO_PROJECT_PATH is not set")
-    exit(1)
+    sys.exit(1)
 
-if not "DJANGO_SETTINGS_MODULE" in os.environ:
+if "DJANGO_SETTINGS_MODULE" not in os.environ:
     print("DJANGO_SETTINGS_MODULE is not set")
-    exit(1)
+    sys.exit(1)
 
 sys.path.insert(0, os.environ["DJANGO_PROJECT_PATH"])
 import django
@@ -31,12 +29,11 @@ import django
 django.setup()
 
 # normal imports
-import logging
+import logging  # noqa: E402
 
-from django.core.cache import cache
+from django.core.cache import cache  # noqa: E402
 
-from eveuniverse.models import *
-from eveuniverse.providers import esi
+from eveuniverse.models import EveStation  # noqa: E402
 
 cache.clear()
 logger = logging.getLogger("__name__")

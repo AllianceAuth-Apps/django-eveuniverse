@@ -5,6 +5,8 @@ from typing import Optional
 
 _EVE_IMAGE_SERVER_URL = "https://images.evetech.net"
 _DEFAULT_IMAGE_SIZE = 32
+_MIN_IMAGE_SIZE = 32
+_MAX_IMAGE_SIZE = 1024
 
 
 class EsiCategory(enum.Enum):
@@ -91,7 +93,12 @@ def _eve_entity_image_url(
 
     entity_id = int(entity_id)
 
-    if not size or size < 32 or size > 1024 or (size & (size - 1) != 0):
+    if (
+        not size
+        or size < _MIN_IMAGE_SIZE
+        or size > _MAX_IMAGE_SIZE
+        or (size & (size - 1) != 0)
+    ):
         raise ValueError(f"Invalid size: {size}")
 
     if not isinstance(category, EsiCategory):

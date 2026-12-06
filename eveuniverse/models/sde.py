@@ -180,8 +180,8 @@ class EveTypeMaterial(EveUniverseInlineModel):
     def __repr__(self) -> str:
         return (
             f"{type(self).__name__}("
-            f"eve_type={repr(self.eve_type)}, "
-            f"material_eve_type={repr(self.material_eve_type)}, "
+            f"eve_type={self.eve_type!r}, "
+            f"material_eve_type={self.material_eve_type!r}, "
             f"quantity={self.quantity}"
             ")"
         )
