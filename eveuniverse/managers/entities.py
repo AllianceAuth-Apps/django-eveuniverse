@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from collections import defaultdict
+from collections.abc import Iterable
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Any, Iterable, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import deprecated
 
 from django.db import models
 from django.db.utils import IntegrityError
 from esi.exceptions import HTTPClientError
-from typing_extensions import deprecated
 
 from eveuniverse.app_settings import EVEUNIVERSE_BULK_METHODS_BATCH_SIZE
 from eveuniverse.constants import POST_UNIVERSE_NAMES_MAX_ITEMS
@@ -42,7 +45,7 @@ class EveEntityQuerySet(models.QuerySet):
 
         return EveEntity.objects.update_from_esi_by_id(self.valid_ids())  # type: ignore
 
-    def valid_ids(self) -> Set[int]:
+    def valid_ids(self) -> set[int]:
         """Determine valid Ids in this Queryset."""
         return set(self.exclude(id__in=_ESI_INVALID_IDS).values_list("id", flat=True))
 
@@ -82,7 +85,7 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         to_update_qs: EveEntityQuerySet = self.filter(id__in=ids, name="")
         return to_update_qs.update_from_esi()
 
-    def _create_missing_objs(self, ids: Set[int]) -> Set[int]:
+    def _create_missing_objs(self, ids: set[int]) -> set[int]:
         """Create missing objs and return their IDs."""
         existing_ids = set(self.filter(id__in=ids).values_list("id", flat=True))
         new_ids = ids.difference(existing_ids)
@@ -226,10 +229,9 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
-    ) -> Tuple[Any, bool]:
-        # pylint: disable=unused-argument
+        enabled_sections: Iterable[str] | None = None,  # noqa: ARG002
+        task_priority: int | None = None,  # noqa: ARG002
+    ) -> tuple[Any, bool]:
         """gets or creates an EvEntity object.
 
         The object is automatically fetched from ESI if it does not exist (blocking)
@@ -269,12 +271,11 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         self,
         *,
         id: int,
-        include_children: bool = False,
-        wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
-    ) -> Tuple[Any, bool]:
-        # pylint: disable=unused-argument
+        include_children: bool = False,  # noqa: ARG002
+        wait_for_children: bool = True,  # noqa: ARG002
+        enabled_sections: Iterable[str] | None = None,  # noqa: ARG002
+        task_priority: int | None = None,  # noqa: ARG002
+    ) -> tuple[Any, bool]:
         """Update or create an EveEntity object by fetching it from ESI (blocking).
 
         Args:
@@ -316,17 +317,17 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         *,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
     ) -> None:
         """not implemented - do not use"""
-        raise NotImplementedError()
+        raise NotImplementedError
 
     def update_from_esi_by_id(self, ids: Iterable[int]) -> int:
         """Updates all Eve entity objects by id from ESI."""
         if not ids:
             return 0
-        ids = sorted(set((int(id) for id in ids if id not in _ESI_INVALID_IDS)))
+        ids = sorted({int(id) for id in ids if id not in _ESI_INVALID_IDS})
         logger.info("Updating %d entities from ESI", len(ids))
         resolved_counter = 0
         for chunk_ids in chunks(ids, POST_UNIVERSE_NAMES_MAX_ITEMS):
@@ -359,13 +360,11 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         else:
             resolved_counter += len(items)
             for item in items:
-                try:
+                with contextlib.suppress(IntegrityError):
                     self.update_or_create(
                         id=item.id,
                         defaults={"name": item.name, "category": item.category},
                     )
-                except IntegrityError:
-                    pass
         return resolved_counter
 
 

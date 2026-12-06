@@ -1,10 +1,11 @@
 """Fetching image URLs for Eve objects."""
 
 import enum
-from typing import Optional
 
 _EVE_IMAGE_SERVER_URL = "https://images.evetech.net"
 _DEFAULT_IMAGE_SIZE = 32
+_MIN_IMAGE_SIZE = 32
+_MAX_IMAGE_SIZE = 1024
 
 
 class EsiCategory(enum.Enum):
@@ -38,8 +39,8 @@ def _eve_entity_image_url(
     category: EsiCategory,
     entity_id: int,
     size: int = 32,
-    variant: Optional[ImageVariant] = None,
-    tenant: Optional[EsiTenant] = None,
+    variant: ImageVariant | None = None,
+    tenant: EsiTenant | None = None,
 ) -> str:
     """returns image URL for an Eve Online ID.
     Supported categories: alliance, corporation, character, inventory_type
@@ -91,7 +92,12 @@ def _eve_entity_image_url(
 
     entity_id = int(entity_id)
 
-    if not size or size < 32 or size > 1024 or (size & (size - 1) != 0):
+    if (
+        not size
+        or size < _MIN_IMAGE_SIZE
+        or size > _MAX_IMAGE_SIZE
+        or (size & (size - 1) != 0)
+    ):
         raise ValueError(f"Invalid size: {size}")
 
     if not isinstance(category, EsiCategory):

@@ -1,6 +1,9 @@
 """Load types management command for Eve Universe."""
 
+import contextlib
 import logging
+
+from typing_extensions import override
 
 from django.core.management.base import BaseCommand
 
@@ -14,11 +17,14 @@ logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
+    """Load types for an app from ESI."""
+
     help = (
         "Loads large sets of types as specified from ESI into the local database."
         " This is a helper command meant to be called from other apps only."
     )
 
+    @override
     def add_arguments(self, parser):
         parser.add_argument("app_name", help="Name of app this data is loaded for")
         parser.add_argument(
@@ -70,10 +76,12 @@ class Command(BaseCommand):
         )
 
     def write_to_be_loaded(self, name, *items):
+        """Write how many items will be loaded, if any."""
         items_count = sum_items(*items)
         if items_count:
             self.stdout.write(f"{name} to be loaded: {items_count}")
 
+    @override
     def handle(self, *args, **options):
         self.stdout.write("Eve Universe - Types Loader")
         self.stdout.write("===========================")
@@ -141,10 +149,9 @@ class Command(BaseCommand):
 
 
 def sum_items(*items) -> int:
+    """Return the total length of all items, ignoring items without a length."""
     total = 0
     for item in items:
-        try:
+        with contextlib.suppress(TypeError):
             total += len(item)
-        except TypeError:
-            pass
     return total

@@ -1,11 +1,10 @@
 """Eve universe models Part 1/2, containing non location related models."""
 
-# pylint: disable = too-few-public-methods
-
 import enum
-from typing import Optional, Set
 
 from bitfield import BitField
+from typing_extensions import override
+
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.db import models
 
@@ -304,6 +303,7 @@ class EveFaction(EveUniverseEntityModel):
         return eveimageserver.faction_logo_url(self.id, size=size)
 
     @classmethod
+    @override
     def eve_entity_category(cls) -> str:
         return EveEntity.CATEGORY_FACTION
 
@@ -407,6 +407,10 @@ class EveRace(EveUniverseEntityModel):
         load_order = 150
 
 
+_SKIN_GENERIC_MIN_SIZE = 32
+_SKIN_GENERIC_MAX_SIZE = 128
+
+
 class EveType(EveUniverseEntityModel):
     """An inventory type in Eve Online"""
 
@@ -494,9 +498,9 @@ class EveType(EveUniverseEntityModel):
     def icon_url(
         self,
         size: int = EveUniverseEntityModel._DEFAULT_ICON_SIZE,
-        variant: Optional[IconVariant] = None,
-        category_id: Optional[int] = None,
-        is_blueprint: Optional[bool] = None,
+        variant: IconVariant | None = None,
+        category_id: int | None = None,
+        is_blueprint: bool | None = None,
     ) -> str:
         """returns an image URL to this type as icon. Also works for blueprints and SKINs.
 
@@ -531,11 +535,15 @@ class EveType(EveUniverseEntityModel):
             return eveimageserver.type_bpc_url(self.id, size=size)
 
         if variant is self.IconVariant.SKIN:
-            size = EveUniverseEntityModel._DEFAULT_ICON_SIZE if not size else size
+            size = size or EveUniverseEntityModel._DEFAULT_ICON_SIZE
             if EVEUNIVERSE_USE_EVESKINSERVER:
                 return eveskinserver.type_icon_url(self.id, size=size)
 
-            if size < 32 or size > 128 or (size & (size - 1) != 0):
+            if (
+                size < _SKIN_GENERIC_MIN_SIZE
+                or size > _SKIN_GENERIC_MAX_SIZE
+                or (size & (size - 1) != 0)
+            ):
                 raise ValueError(f"Invalid size: {size}")
 
             filename = f"eveuniverse/skin_generic_{size}.png"
@@ -548,7 +556,7 @@ class EveType(EveUniverseEntityModel):
         return eveimageserver.type_render_url(self.id, size=size)
 
     @classmethod
-    def _disabled_fields(cls, enabled_sections: Optional[Set[str]] = None) -> set:
+    def _disabled_fields(cls, enabled_sections: set[str] | None = None) -> set:
         enabled_sections = determine_effective_sections(enabled_sections)
         disabled_fields = set()
         if cls.Section.GRAPHICS not in enabled_sections:
@@ -558,12 +566,13 @@ class EveType(EveUniverseEntityModel):
         return disabled_fields
 
     @classmethod
-    def _inline_objects(cls, enabled_sections: Optional[Set[str]] = None) -> dict:
+    def _inline_objects(cls, enabled_sections: set[str] | None = None) -> dict:
         if not enabled_sections or cls.Section.DOGMAS not in enabled_sections:
             return {}
         return super()._inline_objects()
 
     @classmethod
+    @override
     def eve_entity_category(cls) -> str:
         return EveEntity.CATEGORY_INVENTORY_TYPE
 

@@ -2,10 +2,11 @@
 
 import datetime as dt
 import logging
-from typing import Iterable, List, Optional
+from collections.abc import Iterable
 
 from celery import chain, shared_task
 from celery_once import QueueOnce as BaseQueueOnce
+
 from django.db.utils import OperationalError
 from django.utils.timezone import now
 from esi.exceptions import HTTPServerError
@@ -26,7 +27,6 @@ logger = logging.getLogger(__name__)
 # logging.getLogger("esi").setLevel(logging.INFO)
 
 
-# pylint: disable = abstract-method
 class QueueOnce(BaseQueueOnce):
     """Make sure all redundant tasks will abort gracefully."""
 
@@ -40,13 +40,11 @@ _TASK_DEFAULTS = {"time_limit": EVEUNIVERSE_TASKS_TIME_LIMIT}
 # params for tasks that make ESI calls
 _TASK_ESI_DEFAULTS = {
     **_TASK_DEFAULTS,
-    **{
-        "autoretry_for": [OperationalError],  # TODO: Double-check: Correct exception?
-        "retry_kwargs": {"max_retries": 3},
-        "retry_backoff": True,
-    },
+    "autoretry_for": [OperationalError],  # TODO: Double-check: Correct exception?
+    "retry_kwargs": {"max_retries": 3},
+    "retry_backoff": True,
 }
-_TASK_ESI_DEFAULTS_ONCE = {**_TASK_ESI_DEFAULTS, **{"base": QueueOnce}}
+_TASK_ESI_DEFAULTS_ONCE = {**_TASK_ESI_DEFAULTS, "base": QueueOnce}
 
 
 # Eve Universe objects
@@ -67,13 +65,13 @@ def load_eve_object(
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def update_or_create_eve_object(
+def update_or_create_eve_object(  # noqa: PLR0917
     model_name: str,
     id: int,
     include_children=False,
     wait_for_children=True,
-    enabled_sections: Optional[List[str]] = None,
-    task_priority: Optional[int] = None,
+    enabled_sections: list[str] | None = None,
+    task_priority: int | None = None,
 ) -> None:
     """Update or create an eve object from ESI.
 
@@ -100,7 +98,7 @@ def update_or_create_eve_object(
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def update_or_create_inline_object(
+def update_or_create_inline_object(  # noqa: PLR0917
     parent_obj_id: int,
     parent_fk: str,
     eve_data_obj: dict,
@@ -108,7 +106,7 @@ def update_or_create_inline_object(
     parent2_model_name: str,
     inline_model_name: str,
     parent_model_name: str,
-    enabled_sections: Optional[List[str]] = None,
+    enabled_sections: list[str] | None = None,
 ) -> None:
     """Task for updating or creating a single inline object from ESI"""
     logger.info(
@@ -160,7 +158,7 @@ def _update_unresolved_eve_entities_for_page(ids: Iterable[int]) -> None:
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def load_map(enabled_sections: Optional[List[str]] = None) -> None:
+def load_map(enabled_sections: list[str] | None = None) -> None:
     """Load the complete Eve map with all regions, constellation and solar systems
     and additional related entities if they are enabled.
 
@@ -185,7 +183,7 @@ def load_map(enabled_sections: Optional[List[str]] = None) -> None:
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def load_all_types(enabled_sections: Optional[List[str]] = None) -> None:
+def load_all_types(enabled_sections: list[str] | None = None) -> None:
     """Load all eve types.
 
     Args:
@@ -210,7 +208,7 @@ def load_all_types(enabled_sections: Optional[List[str]] = None) -> None:
 def _load_category_with_children(
     category_id: int,
     force_loading_dogma: bool = False,
-    enabled_sections: Optional[List[str]] = None,
+    enabled_sections: list[str] | None = None,
 ) -> None:
     """Start loading a category async incl. all it's children from ESI."""
     enabled_sections = enabled_sections or []
@@ -253,7 +251,7 @@ def _load_type_with_children(type_id: int, force_loading_dogma: bool = False) ->
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def load_ship_types(enabled_sections: Optional[List[str]] = None) -> None:
+def load_ship_types(enabled_sections: list[str] | None = None) -> None:
     """Load all ship types.
 
     Args:
@@ -266,7 +264,7 @@ def load_ship_types(enabled_sections: Optional[List[str]] = None) -> None:
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def load_structure_types(enabled_sections: Optional[List[str]] = None) -> None:
+def load_structure_types(enabled_sections: list[str] | None = None) -> None:
     """Load all structure types.
 
     Args:
@@ -280,9 +278,9 @@ def load_structure_types(enabled_sections: Optional[List[str]] = None) -> None:
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
 def load_eve_types(
-    category_ids: Optional[List[int]] = None,
-    group_ids: Optional[List[int]] = None,
-    type_ids: Optional[List[int]] = None,
+    category_ids: list[int] | None = None,
+    group_ids: list[int] | None = None,
+    type_ids: list[int] | None = None,
     force_loading_dogma: bool = False,
 ) -> None:
     """Load specified eve types from ESI. Will always load all children except for EveType
@@ -308,7 +306,7 @@ def load_eve_types(
 
 
 @shared_task(**_TASK_ESI_DEFAULTS_ONCE)
-def update_market_prices(minutes_until_stale: Optional[int] = None):
+def update_market_prices(minutes_until_stale: int | None = None):
     """Updates market prices from ESI."""
     chain(
         _fetch_market_prices_esi.s().set(priority=EVEUNIVERSE_LOAD_TASKS_PRIORITY),
@@ -327,7 +325,7 @@ def _fetch_market_prices_esi():
 
 @shared_task(**_TASK_DEFAULTS)
 def _update_market_prices_from_data(
-    prices: dict, minutes_until_stale: Optional[int] = None
+    prices: dict, minutes_until_stale: int | None = None
 ):
     """Updates market prices from provided data."""
     if not prices:
@@ -382,7 +380,7 @@ def update_stale_entities(
     retry_kwargs={"max_retries": 3},
     retry_backoff=True,
 )
-def update_or_create_entities_from_esi(ids: List[int]) -> int:
+def update_or_create_entities_from_esi(ids: list[int]) -> int:
     """Updates or creates EveEntity objects from ESI.
     Returns how many objects where changed.
     """

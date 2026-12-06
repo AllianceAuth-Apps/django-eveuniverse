@@ -4,9 +4,10 @@
 import json
 import logging
 from collections import OrderedDict
+from collections.abc import Iterable
 from copy import deepcopy
 from pathlib import Path
-from typing import Iterable, List, NamedTuple, Optional, Union
+from typing import NamedTuple
 
 from django.core.serializers.json import DjangoJSONEncoder
 
@@ -29,12 +30,12 @@ class ModelSpec(NamedTuple):
     """
 
     model_name: str
-    ids: List[int]
+    ids: list[int]
     include_children: bool = False
-    enabled_sections: Optional[Iterable[str]] = None
+    enabled_sections: Iterable[str] | None = None
 
 
-def create_testdata(spec: List[ModelSpec], filepath: Union[str, Path]) -> None:
+def create_testdata(spec: list[ModelSpec], filepath: str | Path) -> None:
     """Loads eve data from ESI as defined by spec and dumps it to file as JSON
 
     Args:
@@ -65,10 +66,8 @@ def _check_if_esi_is_available():
         raise RuntimeError("ESI not online")
 
 
-def _load_data_per_spec(spec: List[ModelSpec]):
-    num = 0
-    for model_spec in spec:
-        num += 1
+def _load_data_per_spec(spec: list[ModelSpec]):
+    for num, model_spec in enumerate(spec, start=1):
         ids = set(model_spec.ids)
         print(
             f"Loading {num}/{len(spec)}: {model_spec.model_name} with "
@@ -100,10 +99,7 @@ def _dump_all_data_into_file(filepath: Path):
         )
         my_data = list(model_class.objects.all().values())
         for row in my_data:
-            try:
-                del row["last_updated"]
-            except KeyError:
-                pass
+            row.pop("last_updated", None)
 
         data[model_class.__name__] = my_data
 
@@ -153,7 +149,7 @@ def _process_eve_stargate(testdata, model_class, model_name):
             model_class.objects.update_or_create(id=id, defaults=obj)
 
 
-def load_testdata_from_file(filepath: Union[str, Path]) -> None:
+def load_testdata_from_file(filepath: str | Path) -> None:
     """Create eve objects in the database from testdata dump given as JSON file.
 
     Args:

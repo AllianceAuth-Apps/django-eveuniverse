@@ -131,7 +131,9 @@ class TestEveImageServer(TestCase):
         )
         with self.assertRaises(ValueError):
             eveimageserver._eve_entity_image_url(
-                eveimageserver.EsiCategory.CHARACTER, 42, tenant="xxx"  # type: ignore
+                eveimageserver.EsiCategory.CHARACTER,
+                42,
+                tenant="xxx",  # type: ignore
             )
 
     def test_alliance_logo_url(self):

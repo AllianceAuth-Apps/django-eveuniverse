@@ -2,6 +2,7 @@ from typing import NamedTuple
 from unittest.mock import patch
 
 import pook
+
 from django.test import TestCase
 
 from eveuniverse.constants import EveGroupId
@@ -20,14 +21,14 @@ MODEL_PATH = "eveuniverse.models.base"
 
 class TestEveXml(TestCase):
     def test_should_remove_loc_tag_1(self):
-        input = "<loc>Character</loc>"
+        text = "<loc>Character</loc>"
         expected = "Character"
-        self.assertHTMLEqual(evexml.remove_loc_tag(input), expected)
+        self.assertHTMLEqual(evexml.remove_loc_tag(text), expected)
 
     def test_should_remove_loc_tag_2(self):
-        input = "Character"
+        text = "Character"
         expected = "Character"
-        self.assertHTMLEqual(evexml.remove_loc_tag(input), expected)
+        self.assertHTMLEqual(evexml.remove_loc_tag(text), expected)
 
     def test_should_detect_url(self):
         self.assertTrue(evexml.is_url("https://www.example.com/bla"))

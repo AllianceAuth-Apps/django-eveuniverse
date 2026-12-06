@@ -4,6 +4,7 @@ from typing import NamedTuple
 from unittest.mock import patch
 
 import pook
+
 from django.db.models import QuerySet
 from django.test import TestCase
 from esi.exceptions import HTTPClientError, HTTPServerError

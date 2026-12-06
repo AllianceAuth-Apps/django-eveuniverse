@@ -3,9 +3,9 @@ import os
 from celery import Celery
 
 # set the default Django settings module for the 'celery' program.
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "testauth.settings.local")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "testsite.settings")
 
-from django.conf import settings  # noqa
+from django.conf import settings
 
 app = Celery("testsite")
 

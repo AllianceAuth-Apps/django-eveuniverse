@@ -1,3 +1,5 @@
+"""Management commands for Eve Universe."""
+
 EXPECTATION_TEXT = (
     "Note that this process can take some time to complete. "
     "It will create many tasks to load the data and "

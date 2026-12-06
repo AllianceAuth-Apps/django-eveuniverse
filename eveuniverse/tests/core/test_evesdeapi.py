@@ -1,8 +1,9 @@
 from unittest import TestCase
 
 import pook
-from django.core.cache import cache
 from requests.exceptions import HTTPError
+
+from django.core.cache import cache
 
 from eveuniverse.constants import EveGroupId
 from eveuniverse.core import evesdeapi

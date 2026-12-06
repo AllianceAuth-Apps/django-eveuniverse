@@ -16,7 +16,6 @@ def migrate_forward(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("eveuniverse", "0010_alter_eveindustryactivityduration_eve_type_and_more"),
     ]

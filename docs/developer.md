@@ -185,13 +185,21 @@ Most manager methods like `get_or_create_esi()` and `update_or_create_esi()` tak
 For example you may want to load planets just for one solar system. Here is how such a request might look like. Note that eveuniverse will automatically load missing planets from ESI for that solar system, even if it already exist in the local database.
 
 ```python
-obj, _ = EveSolarSystem.objects.get_or_create_esi(id=30000142, include_children=True, enabled_sections=[EveSolarSystem.Section.PLANETS])
+obj, _ = EveSolarSystem.objects.get_or_create_esi(
+    id=30000142,
+    include_children=True,
+    enabled_sections=[EveSolarSystem.Section.PLANETS],
+)
 ```
 
 You can also specify multiple sections with one request. Here is how to fetch planets and their respective moons (a section of EvePlanet) on demand:
 
 ```python
-obj, _ = EveSolarSystem.objects.get_or_create_esi(id=30000142, include_children=True, enabled_sections=[EveSolarSystem.Section.PLANETS, EvePlant.Section.MOONS])
+obj, _ = EveSolarSystem.objects.get_or_create_esi(
+    id=30000142,
+    include_children=True,
+    enabled_sections=[EveSolarSystem.Section.PLANETS, EvePlanet.Section.MOONS],
+)
 ```
 
 ```{eval-rst}
@@ -214,9 +222,7 @@ Managers for these models implement 'update_or_create_api' method
 ```Python
 merlin_blueprint, _ = EveType.objects.get_or_create_esi(id=950)
 
-EveIndustryActivityMaterials.objects.update_or_create_api(
-    eve_type=merlin_blueprint
-)
+EveIndustryActivityMaterials.objects.update_or_create_api(eve_type=merlin_blueprint)
 ```
 
 ### Filtering for enabled sections
@@ -234,7 +240,7 @@ qs = EveType.objects.filter_enabled_sections([EveType.Section.DOGMAS])
 To determine which sections are enabled on an object you can use the `enabled_sections_set` property. It will return a set of the enabled sections. For example:
 
 ```py
-obj = EveType.objects.get(id=603) # Merlin
+obj = EveType.objects.get(id=603)  # Merlin
 sections = obj.enabled_sections_set
 ```
 
@@ -364,12 +370,12 @@ class CreateEveUniverseTestData(TestCase):
                 ids=[603, 621, 638, 2488, 2977, 3756, 11379, 16238, 34562, 37483],
             ),
             ModelSpec(
-                "EveSolarSystem", ids=[30001161, 30004976, 30004984, 30045349, 31000005],
+                "EveSolarSystem",
+                ids=[30001161, 30004976, 30004984, 30045349, 31000005],
             ),
             ModelSpec("EveRegion", ids=[10000038], include_children=True),
         ]
         create_testdata(testdata_spec, test_data_filename())
-
 ```
 
 ### Using generated testdata in your tests
@@ -400,7 +406,6 @@ eveuniverse_testdata = _load_eveuniverse_from_file()
 
 def load_eveuniverse():
     load_testdata_from_dict(eveuniverse_testdata)
-
 ```
 
 You can then load all Eve objects in your own test script like so:
@@ -411,14 +416,14 @@ You can then load all Eve objects in your own test script like so:
 from django.test import TestCase
 from .load_eveuniverse import load_eveuniverse
 
+
 class MyTest(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        load_eveuniverse()
 
-  @classmethod
-  def setUpClass(cls):
-      super().setUpClass()
-      load_eveuniverse()
-
-  def test_my_test(self):
-    svipul = EveType.objects.get(id=34562)
-    # ...
+    def test_my_test(self):
+        svipul = EveType.objects.get(id=34562)
+        # ...
 ```

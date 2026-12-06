@@ -1,6 +1,6 @@
 """Entity models for Eve Universe."""
 
-from typing import Set
+from typing_extensions import override
 
 from django.db import models
 
@@ -50,7 +50,7 @@ class EveEntity(EveUniverseEntityModel):
         (CATEGORY_STATION, "station"),
     )
 
-    category = models.CharField(
+    category = models.CharField(  # noqa: DJ001
         max_length=16, choices=CATEGORY_CHOICES, default=None, null=True
     )
 
@@ -61,6 +61,7 @@ class EveEntity(EveUniverseEntityModel):
         esi_path_object = "Universe.PostUniverseNames"
         load_order = 110
 
+    @override
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._categories = self.categories()
@@ -211,7 +212,7 @@ class EveEntity(EveUniverseEntityModel):
         return getattr(eveimageserver, func)(self.id, size=size)
 
     @classmethod
-    def categories(cls) -> Set[str]:
+    def categories(cls) -> set[str]:
         """Set of valid categories."""
         return {x[0] for x in cls.CATEGORY_CHOICES}
 
@@ -223,9 +224,7 @@ class EveEntity(EveUniverseEntityModel):
     @classmethod
     def is_npc_id(cls, id: int) -> bool:
         """True if this entity ID is an NPC character or NPC corporation, else False."""
-        if (
+        return (
             cls._NPC_CORPORATION_ID_BEGIN <= id <= cls._NPC_CORPORATION_ID_END
             or cls._NPC_CHARACTER_ID_BEGIN <= id <= cls._NPC_CHARACTER_ID_END
-        ):
-            return True
-        return False
+        )

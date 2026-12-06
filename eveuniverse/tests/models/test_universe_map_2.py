@@ -2,6 +2,7 @@ from typing import NamedTuple
 from unittest.mock import patch
 
 import pook
+
 from django.test import TestCase
 
 from eveuniverse.core import evesdeapi
@@ -46,7 +47,6 @@ class TestEveSolarSystem(TestCaseWithClearCache):
 @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_STARS", False)
 @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_STATIONS", False)
 class TestEveSolarSystem_Sections(TestCase):
-
     def test_str(self):
         obj = EveSolarSystemFactory()
         self.assertEqual(str(obj), obj.name)
@@ -391,7 +391,6 @@ class TestEveSolarSystem_Sections(TestCase):
 @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_STATIONS", False)
 @patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_TYPE_MATERIALS", False)
 class TestEveSolarSystem_NearestCelestial(TestCaseWithClearCache):
-
     @pook.on
     def test_should_return_celestial(self):
         belt = EveAsteroidBeltFactory()
@@ -422,27 +421,29 @@ class TestEveSolarSystem_NearestCelestial(TestCaseWithClearCache):
         ]
 
         for tc in cases:
-            with self.subTest(name=tc.name):
-                with patch("eveuniverse.models.universe_2.evesdeapi") as m:
-                    response = evesdeapi.EveItem(
-                        id=tc.obj.id,
-                        name=tc.obj.name,
-                        type_id=tc.eve_type.id,
-                        distance=1000,
-                    )
-                    m.nearest_celestial.return_value = response
+            with (
+                self.subTest(name=tc.name),
+                patch("eveuniverse.models.universe_2.evesdeapi") as m,
+            ):
+                response = evesdeapi.EveItem(
+                    id=tc.obj.id,
+                    name=tc.obj.name,
+                    type_id=tc.eve_type.id,
+                    distance=1000,
+                )
+                m.nearest_celestial.return_value = response
 
-                    # when
-                    result = solar_system.nearest_celestial(x=-1, y=-2, z=3)
+                # when
+                result = solar_system.nearest_celestial(x=-1, y=-2, z=3)
 
-                    # then
-                    if not tc.is_valid:
-                        self.assertIsNone(result)
-                        continue
+                # then
+                if not tc.is_valid:
+                    self.assertIsNone(result)
+                    continue
 
-                    self.assertEqual(result.eve_type, tc.eve_type)
-                    self.assertEqual(result.eve_object, tc.obj)
-                    self.assertEqual(result.distance, 1000)
+                self.assertEqual(result.eve_type, tc.eve_type)
+                self.assertEqual(result.eve_object, tc.obj)
+                self.assertEqual(result.distance, 1000)
 
 
 """
@@ -614,7 +615,6 @@ class TestEveSolarSystem_DistanceTo(TestCase):
 
 
 class TestEveSolarSystem_JumpsTo(TestCaseWithClearCache):
-
     @pook.on
     def test_can_calculate_jumps(self):
         # given
@@ -676,7 +676,6 @@ class TestEveSolarSystem_JumpsTo(TestCaseWithClearCache):
 
 
 class TestEveSolarSystem_RouteTo(TestCaseWithClearCache):
-
     @pook.on
     def test_should_return_valid_route(self):
         # given

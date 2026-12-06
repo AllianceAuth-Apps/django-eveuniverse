@@ -21,12 +21,6 @@ FILENAME_TESTDATA = "dummy.json"
 
 
 class TestTestData(TestCaseWithClearCache):
-    def setUp(self):
-        EveCategory.objects.all().delete
-        EveGroup.objects.all().delete
-        EveType.objects.all().delete
-        EveRegion.objects.all().delete
-
     @staticmethod
     def _get_ids(testdata: dict, model_name: str) -> set:
         objs = testdata.get(model_name, [])

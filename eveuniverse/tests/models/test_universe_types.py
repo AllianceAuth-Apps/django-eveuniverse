@@ -3,6 +3,7 @@ from typing import NamedTuple
 from unittest.mock import Mock, patch
 
 import pook
+
 from django.test import TestCase
 from django.test.utils import override_settings
 from django.utils.timezone import now
@@ -41,7 +42,6 @@ MODELS_PATH = "eveuniverse.models"
 
 
 class TestEveCategory(TestCaseWithClearCache):
-
     @pook.on
     def test_should_create_object_from_esi(self):
         # given
@@ -71,7 +71,6 @@ class TestEveCategory(TestCaseWithClearCache):
 
 @patch(MODELS_PATH + ".base.EVEUNIVERSE_LOAD_DOGMAS", True)
 class TestEveDogmaAttribute(TestCaseWithClearCache):
-
     @pook.on
     def test_can_create_from_esi(self):
         # given
@@ -109,7 +108,6 @@ class TestEveDogmaAttribute(TestCaseWithClearCache):
 
 @patch(MODELS_PATH + ".base.EVEUNIVERSE_LOAD_DOGMAS", True)
 class TestEveDogmaEffect(TestCaseWithClearCache):
-
     @pook.on
     def test_can_create_from_esi(self):
         # given
@@ -192,7 +190,6 @@ class TestEveDogmaEffect(TestCaseWithClearCache):
 
 
 class TestEveGraphic(TestCaseWithClearCache):
-
     @pook.on
     def test_create_from_esi(self):
         # given
@@ -223,7 +220,6 @@ class TestEveGraphic(TestCaseWithClearCache):
 
 
 class TestEveGroup(TestCaseWithClearCache):
-
     @pook.on
     def test_can_create_from_esi(self):
         # given
@@ -255,7 +251,6 @@ class TestEveGroup(TestCaseWithClearCache):
 
 
 class TestEveMarketGroup(TestCaseWithClearCache):
-
     @pook.on
     def test_can_fetch_group(self):
         # given
@@ -285,7 +280,6 @@ class TestEveMarketGroup(TestCaseWithClearCache):
 
 
 class TestEveMarketPriceManager(TestCaseWithClearCache):
-
     @pook.on
     def test_add_new_prices_from_esi_but_for_existing_types_only(self):
         # given
@@ -425,7 +419,6 @@ class TestEveType_Basics(TestCase):
 
 
 class TestEveType_ESI(TestCaseWithClearCache):
-
     @patch(MODELS_PATH + ".base.EVEUNIVERSE_LOAD_GRAPHICS", False)
     @patch(MODELS_PATH + ".base.EVEUNIVERSE_LOAD_DOGMAS", False)
     @patch(MODELS_PATH + ".base.EVEUNIVERSE_LOAD_MARKET_GROUPS", False)

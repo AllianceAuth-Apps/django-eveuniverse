@@ -2,7 +2,7 @@
 
 import logging
 import socket
-from typing import Any, Optional
+from typing import Any
 
 from django.conf import settings
 from django.test import TestCase
@@ -20,13 +20,13 @@ def chunks(lst, size):
         yield lst[i : i + size]
 
 
-def clean_setting(
+def clean_setting(  # noqa: PLR0917
     name: str,
     default_value: Any,
-    min_value: Optional[int] = None,
-    max_value: Optional[int] = None,
-    required_type: Optional[type] = None,
-    choices: Optional[list] = None,
+    min_value: int | None = None,
+    max_value: int | None = None,
+    required_type: type | None = None,
+    choices: list | None = None,
 ):
     """cleans the input for a custom setting
 
@@ -45,14 +45,13 @@ def clean_setting(
     if not required_type:
         required_type = type(default_value)
 
-    if min_value is None and required_type == int:
+    if min_value is None and required_type is int:
         min_value = 0
 
     if not hasattr(settings, name):
         cleaned_value = default_value
     else:
         dirty_value = getattr(settings, name)
-        # pylint: disable = too-many-boolean-expressions
         if (
             required_type
             and isinstance(dirty_value, required_type)
