@@ -34,8 +34,20 @@ jobs:
           # Exclude combinations for ESI 9 that shouldn't run
           - esi-version: "9"
             django-version: "42"
+          - esi-version: "9"
+            django-version: "60"
+          # Exclude combinations for ESI 10 that shouldn't run
           - esi-version: "10"
             django-version: "42"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "10"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "11"
+          - esi-version: "10"
+            django-version: "60"
+            python-version: "12"
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
