@@ -2,5 +2,5 @@
 
 default_app_config = "eveuniverse.apps.EveuniverseConfig"
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 __title__ = "Eve Universe"

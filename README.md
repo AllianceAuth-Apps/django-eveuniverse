@@ -32,14 +32,12 @@ All EVE Online universe models for Django, loaded from ESI on demand.
 
 Eve Universe powers many Alliance Auth apps, for example:
 
-- [Member Audit](https://github.com/AllianceAuth-Apps/aa-memberaudit)
-- [Structures](https://github.com/AllianceAuth-Apps/aa-structures)
+- [Buyback Program](https://apps.allianceauth.org/apps/detail/aa-buybackprogram)
+- [Industry](https://apps.allianceauth.org/apps/detail/aa-industry)
 - [Killtracker](https://github.com/AllianceAuth-Apps/aa-killtracker)
+- [Member Audit](https://github.com/AllianceAuth-Apps/aa-memberaudit)
 - [Moon Mining](https://github.com/AllianceAuth-Apps/aa-moonmining)
-- [Blueprints](https://github.com/AllianceAuth-Apps/aa-blueprints)
-- [Structure Timers](https://github.com/AllianceAuth-Apps/aa-structuretimers)
-- [Standings Sync](https://github.com/AllianceAuth-Apps/aa-standingssync)
-- [Standings Requests](https://github.com/AllianceAuth-Apps/aa-standingsrequests)
+- [Structures](https://github.com/AllianceAuth-Apps/aa-structures)
 
 See [Alliance Auth Apps](https://apps.allianceauth.org/) for more.
 
