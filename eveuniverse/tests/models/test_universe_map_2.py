@@ -446,27 +446,6 @@ class TestEveSolarSystem_NearestCelestial(TestCaseWithClearCache):
                 self.assertEqual(result.distance, 1000)
 
 
-"""
-@patch(MODELS_PATH + ".EVEUNIVERSE_LOAD_STARGATES", True)
-@patch(MODELS_PATH + ".cache")
-def test_can_calculate_route(self, mock_cache, mock_esi):
-    def my_get_or_set(key, func, timeout):
-        return func()
-
-
-    mock_cache.get.return_value = None
-    mock_cache.get_or_set.side_effect = my_get_or_set
-
-    enaluri, _ = EveSolarSystem.objects.get_or_create_esi(
-        id=30045339, include_children=True
-    )
-    akidagi, _ = EveSolarSystem.objects.get_or_create_esi(
-        id=30045342, include_children=True
-    )
-    self.assertEqual(enaluri.jumps_to(akidagi), 1)
-"""
-
-
 class TestEveSolarSystem_DistanceTo(TestCase):
     def test_should_calculate_distance_between_normal_systems(self):
         # given
