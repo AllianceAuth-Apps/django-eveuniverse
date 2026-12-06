@@ -2,8 +2,9 @@
 
 import datetime as dt
 import logging
+from collections.abc import Iterable
 from http import HTTPStatus
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any
 
 from typing_extensions import override
 
@@ -58,9 +59,9 @@ class EveUniverseEntityModelManagerBase(models.Manager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
-    ) -> Tuple[Any, bool]:
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
+    ) -> tuple[Any, bool]:
         """gets or creates an eve universe object.
 
         The object is automatically fetched from ESI if it does not exist (blocking).
@@ -101,9 +102,9 @@ class EveUniverseEntityModelManagerBase(models.Manager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
-    ) -> Tuple[Any, bool]:
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
+    ) -> tuple[Any, bool]:
         """updates or creates an Eve universe object by fetching it from ESI (blocking).
         Will always get/create parent objects
 
@@ -190,8 +191,8 @@ class EveUniverseEntityModelManagerBase(models.Manager):
 
     def _fetch_from_esi(
         self,
-        id: Optional[int] = None,
-        _enabled_sections: Optional[Iterable[str]] = None,
+        id: int | None = None,
+        _enabled_sections: Iterable[str] | None = None,
     ) -> dict:
         """make request to ESI and return response data.
         Can handle raw ESI response from both list and normal endpoints.
@@ -213,8 +214,8 @@ class EveUniverseEntityModelManagerBase(models.Manager):
         *,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
     ) -> None:
         """Update or create all objects of this class from ESI.
 
@@ -277,7 +278,7 @@ class EveUniverseEntityModelManagerBase(models.Manager):
                         enabled_sections=effective_sections,
                     )
                 else:
-                    params: Dict[str, Any] = {
+                    params: dict[str, Any] = {
                         "kwargs": {
                             "model_name": self.model.__name__,
                             "id": id,
@@ -302,8 +303,8 @@ class EveUniverseEntityModelManagerBase(models.Manager):
         ids: Iterable[int],
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
     ) -> models.QuerySet:
         """Gets or creates objects in bulk.
 
@@ -349,7 +350,7 @@ class EvePlanetManager(EveUniverseEntityModelManager):
     """:meta private:"""
 
     def _fetch_from_esi(
-        self, id: Optional[int] = None, enabled_sections: Optional[Iterable[str]] = None
+        self, id: int | None = None, enabled_sections: Iterable[str] | None = None
     ) -> dict:
         from eveuniverse.models import EveSolarSystem
 
@@ -394,8 +395,8 @@ class EvePlanetChildrenManager(EveUniverseEntityModelManager):
 
     def _fetch_from_esi(
         self,
-        id: Optional[int] = None,
-        _enabled_sections: Optional[Iterable[str]] = None,
+        id: int | None = None,
+        _enabled_sections: Iterable[str] | None = None,
     ) -> dict:
         from eveuniverse.models import EveSolarSystem
 
@@ -461,9 +462,9 @@ class EveStargateManager(EveUniverseEntityModelManager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
-    ) -> Tuple[Any, bool]:
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
+    ) -> tuple[Any, bool]:
         """updates or creates an EveStargate object by fetching it from ESI (blocking).
         Will always get/create parent objects
 
@@ -503,9 +504,9 @@ class EveTypeManager(EveUniverseEntityModelManager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
-    ) -> Tuple[Any, bool]:
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
+    ) -> tuple[Any, bool]:
         from eveuniverse.models.base import determine_effective_sections
 
         effective_sections = determine_effective_sections(enabled_sections)
@@ -539,7 +540,7 @@ class EveTypeManager(EveUniverseEntityModelManager):
 class EveMarketPriceManager(models.Manager):
     """Custom manager for EveMarketPrice."""
 
-    def update_from_esi(self, minutes_until_stale: Optional[int] = None) -> int:
+    def update_from_esi(self, minutes_until_stale: int | None = None) -> int:
         """Updates market prices from ESI. Will only create new price objects
         for EveTypes that already exist in the database.
 
@@ -558,14 +559,14 @@ class EveMarketPriceManager(models.Manager):
         updated_count = self.update_objs_from_esi_data(prices, minutes_until_stale)
         return updated_count
 
-    def fetch_data_from_esi(self) -> List[object]:
+    def fetch_data_from_esi(self) -> list[object]:
         """Fetch market prices from ESI and return them."""
         prices = esi.client.Market.GetMarketsPrices().result(use_etag=False)
         logger.info("Received %d market prices from ESI", len(prices))
         return prices
 
     def update_objs_from_esi_data(
-        self, prices: List[object], minutes_until_stale: Optional[int] = None
+        self, prices: list[object], minutes_until_stale: int | None = None
     ) -> int:
         """Update prices from provided ESI data."""
         prices_2 = {obj.type_id: obj for obj in prices}
@@ -586,8 +587,8 @@ class EveMarketPriceManager(models.Manager):
         return len(to_update)
 
     def _identify_types_to_update(
-        self, prices, minutes_until_stale: Optional[int]
-    ) -> Tuple[Set[int]]:
+        self, prices, minutes_until_stale: int | None
+    ) -> tuple[set[int], set[int]]:
         from eveuniverse.models import EveType
 
         existing_types = set(EveType.objects.values_list("id", flat=True))
@@ -614,8 +615,8 @@ class EveMarketPriceManager(models.Manager):
         logger.info("Deleted %d obsolete market prices", len(to_delete))
 
     def _update_objs(
-        self, prices: Dict[int, object], types_need_updating: Set[int]
-    ) -> Set[int]:
+        self, prices: dict[int, object], types_need_updating: set[int]
+    ) -> set[int]:
         existing_prices_query = self.filter(eve_type_id__in=types_need_updating)
         objs = existing_prices_query.in_bulk().values()
         for obj in objs:
@@ -633,7 +634,7 @@ class EveMarketPriceManager(models.Manager):
         updated_types = {obj.eve_type_id for obj in objs}
         return types_need_updating - updated_types
 
-    def _create_new_objs(self, prices: Dict[int, object], types_to_create: Set[int]):
+    def _create_new_objs(self, prices: dict[int, object], types_to_create: set[int]):
         from eveuniverse.models import EveType
 
         objs = [

@@ -5,8 +5,9 @@ from __future__ import annotations
 import contextlib
 import logging
 from collections import defaultdict
+from collections.abc import Iterable
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Any, Iterable, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Any
 
 from typing_extensions import deprecated
 
@@ -44,7 +45,7 @@ class EveEntityQuerySet(models.QuerySet):
 
         return EveEntity.objects.update_from_esi_by_id(self.valid_ids())  # type: ignore
 
-    def valid_ids(self) -> Set[int]:
+    def valid_ids(self) -> set[int]:
         """Determine valid Ids in this Queryset."""
         return set(self.exclude(id__in=_ESI_INVALID_IDS).values_list("id", flat=True))
 
@@ -84,7 +85,7 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         to_update_qs: EveEntityQuerySet = self.filter(id__in=ids, name="")
         return to_update_qs.update_from_esi()
 
-    def _create_missing_objs(self, ids: Set[int]) -> Set[int]:
+    def _create_missing_objs(self, ids: set[int]) -> set[int]:
         """Create missing objs and return their IDs."""
         existing_ids = set(self.filter(id__in=ids).values_list("id", flat=True))
         new_ids = ids.difference(existing_ids)
@@ -228,9 +229,9 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         id: int,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,  # noqa: ARG002
-        task_priority: Optional[int] = None,  # noqa: ARG002
-    ) -> Tuple[Any, bool]:
+        enabled_sections: Iterable[str] | None = None,  # noqa: ARG002
+        task_priority: int | None = None,  # noqa: ARG002
+    ) -> tuple[Any, bool]:
         """gets or creates an EvEntity object.
 
         The object is automatically fetched from ESI if it does not exist (blocking)
@@ -272,9 +273,9 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         id: int,
         include_children: bool = False,  # noqa: ARG002
         wait_for_children: bool = True,  # noqa: ARG002
-        enabled_sections: Optional[Iterable[str]] = None,  # noqa: ARG002
-        task_priority: Optional[int] = None,  # noqa: ARG002
-    ) -> Tuple[Any, bool]:
+        enabled_sections: Iterable[str] | None = None,  # noqa: ARG002
+        task_priority: int | None = None,  # noqa: ARG002
+    ) -> tuple[Any, bool]:
         """Update or create an EveEntity object by fetching it from ESI (blocking).
 
         Args:
@@ -316,8 +317,8 @@ class EveEntityManagerBase(EveUniverseEntityModelManager):
         *,
         include_children: bool = False,
         wait_for_children: bool = True,
-        enabled_sections: Optional[Iterable[str]] = None,
-        task_priority: Optional[int] = None,
+        enabled_sections: Iterable[str] | None = None,
+        task_priority: int | None = None,
     ) -> None:
         """not implemented - do not use"""
         raise NotImplementedError

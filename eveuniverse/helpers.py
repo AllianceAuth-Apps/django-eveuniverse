@@ -2,19 +2,19 @@
 
 import hashlib
 import json
-from typing import Any, Dict, Optional
+from typing import Any
 
 # CCP uses a non-standard factor to calculate light years
 # See also: https://gitlab.com/ErikKalkoken/django-eveuniverse/-/issues/16
 METERS_PER_LY = 9_460_000_000_000_000
 
 
-def meters_to_ly(value: float) -> Optional[float]:
+def meters_to_ly(value: float) -> float | None:
     """Convert meters into lightyears."""
     return float(value) / METERS_PER_LY if value is not None else None
 
 
-def meters_to_au(value: float) -> Optional[float]:
+def meters_to_au(value: float) -> float | None:
     """Convert meters into AU."""
     return float(value) / 149_597_870_691 if value is not None else None
 
@@ -24,7 +24,7 @@ class EveEntityNameResolver:
     and a performant API
     """
 
-    def __init__(self, names_map: Dict[int, str]) -> None:
+    def __init__(self, names_map: dict[int, str]) -> None:
         """Create a resolver from a mapping of entity IDs to names."""
         self._names_map = names_map
 
@@ -45,7 +45,7 @@ class EveEntityNameResolver:
         return name
 
 
-def dict_hash(dictionary: Dict[str, Any]) -> str:
+def dict_hash(dictionary: dict[str, Any]) -> str:
     """SHA256 hash of a dictionary.
 
     :meta private:

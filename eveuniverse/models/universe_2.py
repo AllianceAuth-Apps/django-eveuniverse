@@ -4,8 +4,8 @@ import logging
 import math
 import re
 from collections import namedtuple
+from collections.abc import Iterable
 from http import HTTPStatus
-from typing import Iterable, List, Optional, Set
 
 from bitfield import BitField
 from typing_extensions import override
@@ -181,7 +181,7 @@ class EvePlanet(EveUniverseEntityModel):
         return matches[0] if matches else ""
 
     @classmethod
-    def _children(cls, enabled_sections: Optional[Set[str]] = None) -> dict:
+    def _children(cls, enabled_sections: set[str] | None = None) -> dict:
         enabled_sections = determine_effective_sections(enabled_sections)
         children = {}
         if cls.Section.ASTEROID_BELTS in enabled_sections:
@@ -326,7 +326,7 @@ class EveSolarSystem(EveUniverseEntityModel):
         """Return related EveEntity category."""
         return EveEntity.CATEGORY_SOLAR_SYSTEM
 
-    def distance_to(self, destination: "EveSolarSystem") -> Optional[float]:
+    def distance_to(self, destination: "EveSolarSystem") -> float | None:
         """Calculates the distance in meters between the current and the given solar system
 
         Args:
@@ -359,9 +359,7 @@ class EveSolarSystem(EveUniverseEntityModel):
             + (destination.position_z - self.position_z) ** 2
         )
 
-    def route_to(
-        self, destination: "EveSolarSystem"
-    ) -> Optional[List["EveSolarSystem"]]:
+    def route_to(self, destination: "EveSolarSystem") -> list["EveSolarSystem"] | None:
         """Calculates the shortest route between the current and the given solar system
 
         Args:
@@ -388,7 +386,7 @@ class EveSolarSystem(EveUniverseEntityModel):
             for solar_system_id in path_ids
         ]
 
-    def jumps_to(self, destination: "EveSolarSystem") -> Optional[int]:
+    def jumps_to(self, destination: "EveSolarSystem") -> int | None:
         """Calculates the shortest route between the current and the given solar system
 
         Args:
@@ -413,7 +411,7 @@ class EveSolarSystem(EveUniverseEntityModel):
         return len(path_ids) - 1
 
     @staticmethod
-    def _calc_route_esi(origin_id: int, destination_id: int) -> Optional[List[int]]:
+    def _calc_route_esi(origin_id: int, destination_id: int) -> list[int] | None:
         """returns the shortest route between two given solar systems.
 
         Route is calculated by ESI
@@ -438,8 +436,8 @@ class EveSolarSystem(EveUniverseEntityModel):
             raise ex
 
     def nearest_celestial(
-        self, x: int, y: int, z: int, group_id: Optional[int] = None
-    ) -> Optional[NearestCelestial]:
+        self, x: int, y: int, z: int, group_id: int | None = None
+    ) -> NearestCelestial | None:
         """Determine nearest celestial to given coordinates as eveuniverse object.
 
         Args:
@@ -482,7 +480,7 @@ class EveSolarSystem(EveUniverseEntityModel):
         return result
 
     @classmethod
-    def _children(cls, enabled_sections: Optional[Set[str]] = None) -> dict:
+    def _children(cls, enabled_sections: set[str] | None = None) -> dict:
         enabled_sections = determine_effective_sections(enabled_sections)
         children = {}
         if cls.Section.PLANETS in enabled_sections:
@@ -494,14 +492,14 @@ class EveSolarSystem(EveUniverseEntityModel):
         return children
 
     @classmethod
-    def _disabled_fields(cls, enabled_sections: Optional[Set[str]] = None) -> set:
+    def _disabled_fields(cls, enabled_sections: set[str] | None = None) -> set:
         enabled_sections = determine_effective_sections(enabled_sections)
         if cls.Section.STARS not in enabled_sections:
             return {"eve_star"}
         return set()
 
     @classmethod
-    def _inline_objects(cls, enabled_sections: Optional[Set[str]] = None) -> dict:
+    def _inline_objects(cls, enabled_sections: set[str] | None = None) -> dict:
         if not enabled_sections or cls.Section.PLANETS not in enabled_sections:
             return {}
         return super()._inline_objects()
@@ -641,7 +639,7 @@ class EveStation(EveUniverseEntityModel):
         parent_obj,
         wait_for_children: bool,  # noqa: ARG003
         enabled_sections: Iterable[str],  # noqa: ARG003
-        task_priority: Optional[int] = None,  # noqa: ARG003
+        task_priority: int | None = None,  # noqa: ARG003
     ) -> None:
         """updates_or_creates station service objects for EveStations"""
 

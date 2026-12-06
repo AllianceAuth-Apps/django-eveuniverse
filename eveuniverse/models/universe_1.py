@@ -1,7 +1,6 @@
 """Eve universe models Part 1/2, containing non location related models."""
 
 import enum
-from typing import Optional, Set
 
 from bitfield import BitField
 from typing_extensions import override
@@ -499,9 +498,9 @@ class EveType(EveUniverseEntityModel):
     def icon_url(
         self,
         size: int = EveUniverseEntityModel._DEFAULT_ICON_SIZE,
-        variant: Optional[IconVariant] = None,
-        category_id: Optional[int] = None,
-        is_blueprint: Optional[bool] = None,
+        variant: IconVariant | None = None,
+        category_id: int | None = None,
+        is_blueprint: bool | None = None,
     ) -> str:
         """returns an image URL to this type as icon. Also works for blueprints and SKINs.
 
@@ -557,7 +556,7 @@ class EveType(EveUniverseEntityModel):
         return eveimageserver.type_render_url(self.id, size=size)
 
     @classmethod
-    def _disabled_fields(cls, enabled_sections: Optional[Set[str]] = None) -> set:
+    def _disabled_fields(cls, enabled_sections: set[str] | None = None) -> set:
         enabled_sections = determine_effective_sections(enabled_sections)
         disabled_fields = set()
         if cls.Section.GRAPHICS not in enabled_sections:
@@ -567,7 +566,7 @@ class EveType(EveUniverseEntityModel):
         return disabled_fields
 
     @classmethod
-    def _inline_objects(cls, enabled_sections: Optional[Set[str]] = None) -> dict:
+    def _inline_objects(cls, enabled_sections: set[str] | None = None) -> dict:
         if not enabled_sections or cls.Section.DOGMAS not in enabled_sections:
             return {}
         return super()._inline_objects()

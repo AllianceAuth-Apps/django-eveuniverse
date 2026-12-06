@@ -2,7 +2,8 @@
 
 import contextlib
 import enum
-from typing import Any, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
+from collections.abc import Iterable
+from typing import Any, NamedTuple
 
 from django.apps import apps
 from django.db import models
@@ -32,7 +33,7 @@ class _EsiFieldMapping(NamedTuple):
     is_optional: bool
     is_pk: bool
     is_fk: bool
-    related_model: Optional[Any]
+    related_model: Any | None
     is_parent_fk: bool
     is_charfield: bool
     create_related: bool
@@ -60,7 +61,7 @@ class EveUniverseBaseModel(models.Model):
         abstract = True
 
     @classmethod
-    def all_models(cls) -> List[Dict[Any, int]]:
+    def all_models(cls) -> list[dict[Any, int]]:
         """Return a list of all Eve Universe model classes sorted by load order."""
         mappings = []
         for model_class in apps.get_models():
@@ -103,8 +104,8 @@ class EveUniverseBaseModel(models.Model):
 
     @classmethod
     def _esi_field_mappings(
-        cls, enabled_sections: Optional[Set[str]] = None
-    ) -> Dict[str, _EsiFieldMapping]:
+        cls, enabled_sections: set[str] | None = None
+    ) -> dict[str, _EsiFieldMapping]:
         """Return ESI field mappings for this model."""
         explicit_field_mappings = cls._eve_universe_meta_attr("field_mappings")
         functional_pk = cls._eve_universe_meta_attr("functional_pk")
@@ -112,7 +113,7 @@ class EveUniverseBaseModel(models.Model):
         dont_create_related = cls._eve_universe_meta_attr("dont_create_related")
         disabled_fields = cls._disabled_fields(enabled_sections)
 
-        field_mappings: Dict[str, _EsiFieldMapping] = {}
+        field_mappings: dict[str, _EsiFieldMapping] = {}
         relevant_fields = [
             field
             for field in cls._meta.get_fields()
@@ -163,12 +164,12 @@ class EveUniverseBaseModel(models.Model):
         return field_mappings
 
     @classmethod
-    def _disabled_fields(cls, _enabled_sections: Optional[Set[str]] = None) -> set:
+    def _disabled_fields(cls, _enabled_sections: set[str] | None = None) -> set:
         """Return name of fields that must not be loaded from ESI."""
         return set()
 
     @classmethod
-    def _eve_universe_meta_attr(cls, attr_name: str) -> Optional[Any]:
+    def _eve_universe_meta_attr(cls, attr_name: str) -> Any | None:
         """Return value of an attribute from EveUniverseMeta or None"""
         return cls._eve_universe_meta_attr_flexible(attr_name, is_mandatory=False)
 
@@ -180,7 +181,7 @@ class EveUniverseBaseModel(models.Model):
     @classmethod
     def _eve_universe_meta_attr_flexible(
         cls, attr_name: str, is_mandatory: bool = False
-    ) -> Optional[Any]:
+    ) -> Any | None:
         try:
             value = getattr(cls._EveUniverseMeta, attr_name)  # type: ignore
         except AttributeError:
@@ -195,12 +196,12 @@ class EveUniverseBaseModel(models.Model):
 
     @classmethod
     def _defaults_from_esi_obj(
-        cls, eve_data_obj: dict, enabled_sections: Optional[Set[str]] = None
-    ) -> Dict[str, Any]:
+        cls, eve_data_obj: dict, enabled_sections: set[str] | None = None
+    ) -> dict[str, Any]:
         """Return defaults from an esi data object
         for update/creating objects of this model.
         """
-        defaults: Dict[str, Any] = {}
+        defaults: dict[str, Any] = {}
         for field_name, field_mapping in cls._esi_field_mappings(
             enabled_sections
         ).items():
@@ -228,7 +229,7 @@ class EveUniverseBaseModel(models.Model):
     @staticmethod
     def _esi_value_from_tuple(
         eve_data_obj: dict, field_mapping: _EsiFieldMapping
-    ) -> Optional[Any]:
+    ) -> Any | None:
         if field_mapping.esi_name in eve_data_obj:
             return eve_data_obj[field_mapping.esi_name]
         return None
@@ -236,7 +237,7 @@ class EveUniverseBaseModel(models.Model):
     @staticmethod
     def _esi_value_from_non_tuple(
         eve_data_obj: dict, field_mapping: _EsiFieldMapping
-    ) -> Optional[Any]:
+    ) -> Any | None:
         if (
             field_mapping.esi_name[0] in eve_data_obj
             and field_mapping.esi_name[1] in eve_data_obj[field_mapping.esi_name[0]]
@@ -304,7 +305,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
     def __repr__(self):
         return f'{self.__class__.__name__}(id={self.id}, name="{self.name}")'
 
-    def add_enabled_sections(self, enabled_sections: Optional[Set[str]]) -> bool:
+    def add_enabled_sections(self, enabled_sections: set[str] | None) -> bool:
         """Add to `enable_ sections` field from enum values.
 
         No-op when the field does not exist.
@@ -328,7 +329,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         return True
 
     @property
-    def enabled_sections_set(self) -> Set[_SectionBase]:
+    def enabled_sections_set(self) -> set[_SectionBase]:
         """Return value of `enabled_sections' field as enum values.
 
         Returns empty when the field does not exist.
@@ -346,8 +347,8 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         parent_eve_data_obj: dict,
         include_children: bool,
         wait_for_children: bool,
-        enabled_sections: Set[str],
-        task_priority: Optional[int] = None,
+        enabled_sections: set[str],
+        task_priority: int | None = None,
     ) -> None:
         """Update or creates child objects as defined for this parent model (if any)."""
         from eveuniverse.tasks import (
@@ -375,7 +376,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
                         )
 
                     else:
-                        params: Dict[str, Any] = {
+                        params: dict[str, Any] = {
                             "kwargs": {
                                 "model_name": child_class,
                                 "id": id,
@@ -396,8 +397,8 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         parent_eve_data_obj: dict,
         parent_obj,
         wait_for_children: bool,
-        enabled_sections: Set[str],
-        task_priority: Optional[int] = None,
+        enabled_sections: set[str],
+        task_priority: int | None = None,
     ) -> None:
         """Updates or create eve objects that are returned "inline" from ESI
         for the parent eve objects as defined for this parent model (if any).
@@ -439,7 +440,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
                         enabled_sections=enabled_sections,
                     )
                 else:
-                    params: Dict[str, Any] = {
+                    params: dict[str, Any] = {
                         "kwargs": {
                             "parent_obj_id": parent_obj.id,
                             "parent_fk": parent_fk,
@@ -489,10 +490,10 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         parent_obj_id: int,
         parent_fk: str,
         eve_data_obj: dict,
-        other_pk_info: Dict[str, Any],
+        other_pk_info: dict[str, Any],
         parent2_model_name: str,
         inline_model_name: str,
-        enabled_sections: Set[str],
+        enabled_sections: set[str],
     ):
         """Update or create a single inline object.
 
@@ -500,7 +501,7 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         """
         inline_model_class = cls.get_model_class(inline_model_name)
 
-        params: Dict[str, Any] = {f"{parent_fk}_id": parent_obj_id}
+        params: dict[str, Any] = {f"{parent_fk}_id": parent_obj_id}
         esi_value = eve_data_obj.get(other_pk_info["esi_name"])
         if other_pk_info["is_fk"]:
             parent_class_2 = cls.get_model_class(parent2_model_name)
@@ -535,15 +536,15 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         return bool(cls._eve_universe_meta_attr("esi_path_list"))
 
     @classmethod
-    def _esi_path_list(cls) -> Tuple[str, str]:
+    def _esi_path_list(cls) -> tuple[str, str]:
         return cls._esi_path("list")
 
     @classmethod
-    def _esi_path_object(cls) -> Tuple[str, str]:
+    def _esi_path_object(cls) -> tuple[str, str]:
         return cls._esi_path("object")
 
     @classmethod
-    def _esi_path(cls, variant: str) -> Tuple[str, str]:
+    def _esi_path(cls, variant: str) -> tuple[str, str]:
         attr_name = f"esi_path_{variant!s}"
         path = cls._eve_universe_meta_attr_strict(attr_name)
         try:
@@ -553,18 +554,18 @@ class EveUniverseEntityModel(EveUniverseBaseModel):
         return category, method
 
     @classmethod
-    def _children(cls, _enabled_sections: Optional[Iterable[str]] = None) -> dict:
+    def _children(cls, _enabled_sections: Iterable[str] | None = None) -> dict:
         """returns the mapping of children for this class"""
         mappings = cls._eve_universe_meta_attr("children")
         return mappings if mappings else {}
 
     @classmethod
-    def _sections_need_children(cls) -> Set[Section]:
+    def _sections_need_children(cls) -> set[Section]:
         """Return sections of this model, which require loading of children."""
         return {section for section in cls.Section if cls._children({section})}
 
     @classmethod
-    def _inline_objects(cls, _enabled_sections: Optional[Iterable[str]] = None) -> dict:
+    def _inline_objects(cls, _enabled_sections: Iterable[str] | None = None) -> dict:
         """returns a dict of inline objects if any"""
         inline_objects = cls._eve_universe_meta_attr("inline_objects")
         return inline_objects if inline_objects else {}
@@ -596,8 +597,8 @@ class EveUniverseInlineModel(EveUniverseBaseModel):
 
 
 def determine_effective_sections(
-    enabled_sections: Optional[Iterable[str]] = None,
-) -> Set[str]:
+    enabled_sections: Iterable[str] | None = None,
+) -> set[str]:
     """Determine currently effective sections.
 
     :meta private:

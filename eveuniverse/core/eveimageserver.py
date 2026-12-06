@@ -1,7 +1,6 @@
 """Fetching image URLs for Eve objects."""
 
 import enum
-from typing import Optional
 
 _EVE_IMAGE_SERVER_URL = "https://images.evetech.net"
 _DEFAULT_IMAGE_SIZE = 32
@@ -40,8 +39,8 @@ def _eve_entity_image_url(
     category: EsiCategory,
     entity_id: int,
     size: int = 32,
-    variant: Optional[ImageVariant] = None,
-    tenant: Optional[EsiTenant] = None,
+    variant: ImageVariant | None = None,
+    tenant: EsiTenant | None = None,
 ) -> str:
     """returns image URL for an Eve Online ID.
     Supported categories: alliance, corporation, character, inventory_type

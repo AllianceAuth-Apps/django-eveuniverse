@@ -1,7 +1,5 @@
 """Entity models for Eve Universe."""
 
-from typing import Set
-
 from typing_extensions import override
 
 from django.db import models
@@ -214,7 +212,7 @@ class EveEntity(EveUniverseEntityModel):
         return getattr(eveimageserver, func)(self.id, size=size)
 
     @classmethod
-    def categories(cls) -> Set[str]:
+    def categories(cls) -> set[str]:
         """Set of valid categories."""
         return {x[0] for x in cls.CATEGORY_CHOICES}
 

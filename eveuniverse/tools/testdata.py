@@ -4,9 +4,10 @@
 import json
 import logging
 from collections import OrderedDict
+from collections.abc import Iterable
 from copy import deepcopy
 from pathlib import Path
-from typing import Iterable, List, NamedTuple, Optional, Union
+from typing import NamedTuple
 
 from django.core.serializers.json import DjangoJSONEncoder
 
@@ -29,12 +30,12 @@ class ModelSpec(NamedTuple):
     """
 
     model_name: str
-    ids: List[int]
+    ids: list[int]
     include_children: bool = False
-    enabled_sections: Optional[Iterable[str]] = None
+    enabled_sections: Iterable[str] | None = None
 
 
-def create_testdata(spec: List[ModelSpec], filepath: Union[str, Path]) -> None:
+def create_testdata(spec: list[ModelSpec], filepath: str | Path) -> None:
     """Loads eve data from ESI as defined by spec and dumps it to file as JSON
 
     Args:
@@ -65,7 +66,7 @@ def _check_if_esi_is_available():
         raise RuntimeError("ESI not online")
 
 
-def _load_data_per_spec(spec: List[ModelSpec]):
+def _load_data_per_spec(spec: list[ModelSpec]):
     for num, model_spec in enumerate(spec, start=1):
         ids = set(model_spec.ids)
         print(
@@ -148,7 +149,7 @@ def _process_eve_stargate(testdata, model_class, model_name):
             model_class.objects.update_or_create(id=id, defaults=obj)
 
 
-def load_testdata_from_file(filepath: Union[str, Path]) -> None:
+def load_testdata_from_file(filepath: str | Path) -> None:
     """Create eve objects in the database from testdata dump given as JSON file.
 
     Args:

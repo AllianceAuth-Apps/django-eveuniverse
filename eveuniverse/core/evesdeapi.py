@@ -2,7 +2,6 @@
 
 import logging
 from dataclasses import dataclass
-from typing import Optional
 
 import requests
 
@@ -39,8 +38,8 @@ class EveItem:
 
 
 def nearest_celestial(
-    solar_system_id: float, x: float, y: float, z: float, group_id: Optional[int] = None
-) -> Optional[EveItem]:
+    solar_system_id: float, x: float, y: float, z: float, group_id: int | None = None
+) -> EveItem | None:
     """Fetch nearest celestial to given coordinates from API. Results are cached.
 
     Args:
@@ -63,8 +62,8 @@ def nearest_celestial(
 
 
 def _fetch_items_from_endpoint_cached(
-    solar_system_id: float, x: float, y: float, z: float, group_id: Optional[int] = None
-) -> Optional[dict]:
+    solar_system_id: float, x: float, y: float, z: float, group_id: int | None = None
+) -> dict | None:
     """Fetch items from endpoint with caching.
 
     Returns None if data from API does not have expected structure.
