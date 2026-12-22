@@ -77,7 +77,7 @@ html_theme_options = {
         "All EVE Online universe models for Django, loaded from ESI on demand."
     ),
     "fixed_sidebar": True,
-    "badge_branch": "master",
+    "badge_branch": "main",
     "show_powered_by": False,
     "sidebar_collapse": True,
     "github_user": "AllianceAuth-Apps",

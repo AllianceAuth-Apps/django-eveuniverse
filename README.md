@@ -45,7 +45,7 @@ See [Alliance Auth Apps](https://apps.allianceauth.org/) for more.
 
 For bugs and feature requests, please open an [issue](https://github.com/AllianceAuth-Apps/django-eveuniverse/issues). For questions, join our [Discord](https://discord.gg/zmh52wnfvM) server.
 
-Contributions are welcome! See [CONTRIBUTING](https://github.com/AllianceAuth-Apps/django-eveuniverse/blob/master/CONTRIBUTING.md), or discuss your idea on Discord first.
+Contributions are welcome! See [CONTRIBUTING](https://github.com/AllianceAuth-Apps/django-eveuniverse/blob/main/CONTRIBUTING.md), or discuss your idea on Discord first.
 
 ## Credits
 
